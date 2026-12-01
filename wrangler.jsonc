@@ -1,7 +1,7 @@
 {
-  // verify.gameladder.io: a static site, no server code. Everything it shows is in site/.
+  // verify.gameladder.io: worker.js serves site/index.html from this repository (cached 5 minutes).
   "name": "gameladder-verify",
+  "main": "worker.js",
   "compatibility_date": "2026-11-01",
-  "assets": { "directory": "./site" },
   "routes": [{ "pattern": "verify.gameladder.io", "custom_domain": true }]
 }

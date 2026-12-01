@@ -10,6 +10,8 @@ The public, checkable parts of Gameladder's economy and trust system, published 
 | `economy/` | The supply simulation: 20 years, rules fixed before the runs, bad designs that must fail | `python economy/cap_sim2.py` |
 | `trust/` | The trust rules, the fake-account simulation, the attack strategies (written blind by a separate red team) and the results | `python trust/trust_sim.py` |
 
+The live page is served by `worker.js` straight from `site/index.html` in this repository, so it always matches what is committed here.
+
 Everything here is a model or a proof of a model, not the running chain. Each claim in the audit directory says
 which.
 
