@@ -64,14 +64,24 @@ Why this rule: `RESULTS.md` tests three reward rules against 28 attack strategie
 ## The public ban list
 
 Every frozen account is listed with:
-- its anonymous id, the date and the rule broken;
-- public evidence (graph excerpts, overlapping play, trace hashes);
+- its anonymous account id (never a handle or display name), the date and the rule broken;
+- public evidence for that account only (the play and graph excerpts that show the violation, trace hashes);
 - a hash of any private evidence;
 - its appeal status.
+
+**Accounts of players under 18** are listed with a pseudonymous id and evidence hashes only, with no excerpts.
 
 Private signals (device and telemetry data) are never published, only their hash, so they can be checked later
 without being exposed. Evidence hashes are anchored on the Gameladder chain.
 
+## What we publish about who plays with whom
+
+- **The transfer graph** is on the chain already.
+- **Who played with whom and who invited whom are not published edge by edge,** because that would map the friendships
+  of a 13+ community. Instead, each week we publish:
+  - a commitment to those graphs, anchored on the chain, so they cannot be changed afterwards;
+  - aggregate figures in the weekly trust report.
+- **Individual connections are revealed only as ban evidence,** for the accounts concerned.
 
 
 ## What is deliberately not public
