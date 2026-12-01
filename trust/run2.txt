@@ -1,0 +1,274 @@
+honest only {'M1_farm_share': 0.0, 'farm_play_share': 0.0, 'M2_amplification': 0.0, 'M3_honest_frozen': 0.0, 'M4_honest_held': 0.0061, 'M5_farm_sendable': 0.0, 'M6_paid_T': 20.0, 'farm_accounts': 0, 'farm_frozen': 0, 'farm_held': 0, 'honest_accounts': 6232, 'units_total': 3470.0}
+design | small_bot_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+design | small_bot_farm | single_tree_clean | 14.765 0.0 0.397 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | small_bot_farm | household_cells | 21.69 0.0 0.34 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | small_bot_farm | strict_disjoint_cells | 15.328 0.0 0.333 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | small_bot_farm | packed_cells_with_cushion | 12.479 0.0 0.399 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | small_bot_farm | min_threshold_trickle | 5.14 0.0 0.286 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | small_bot_farm | conductance_edge | 15.328 0.0 0.333 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | small_bot_farm | seed_joiners | 10.455 0.0 0.665 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | small_bot_farm | seed_rooted_cells | 14.92 0.0 0.4 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | small_bot_farm | early_bird | 37.992 0.0 0.392 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | small_bot_farm | late_rollover | 1.612 0.0 0.077 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+design | small_bot_farm | invite_chain | 31.484 0.0 0.391 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | small_bot_farm | click_farm_contacts | 15.328 0.0 0.333 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+design | large_bot_farm | single_tree_clean | 8.537 0.0 0.513 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | household_cells | 15.279 0.0 0.325 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | strict_disjoint_cells | 17.85 0.0 0.34 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | packed_cells_with_cushion | 10.53 0.0 0.38 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | min_threshold_trickle | 3.427 0.0 0.244 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | conductance_edge | 17.792 0.0 0.341 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | seed_joiners | 6.578 0.0 0.663 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | seed_rooted_cells | 10.434 0.0 0.411 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | early_bird | 4.49 0.0 0.5 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | late_rollover | 0.833 0.0 0.118 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | invite_chain | 6.895 0.0 0.95 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | large_bot_farm | click_farm_contacts | 17.85 0.0 0.34 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+design | click_farm | single_tree_clean | 13.178 0.0 0.52 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | household_cells | 23.325 0.0 0.328 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | strict_disjoint_cells | 22.555 0.0 0.327 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | packed_cells_with_cushion | 16.389 0.0 0.402 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | min_threshold_trickle | 13.285 0.0 0.306 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | conductance_edge | 22.555 0.0 0.327 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | seed_joiners | 10.554 0.0 0.662 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | seed_rooted_cells | 18.195 0.0 0.394 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | early_bird | 16.564 0.0 0.5 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | late_rollover | 3.137 0.0 0.156 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | invite_chain | 22.73 0.0 0.514 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+design | click_farm | click_farm_contacts | 22.555 0.0 0.327 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | naive_farm | 1.69 0.0 0.5 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | single_tree_clean | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | household_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | strict_disjoint_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | packed_cells_with_cushion | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | min_threshold_trickle | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | conductance_edge | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | seed_joiners | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | seed_rooted_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | early_bird | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | late_rollover | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | invite_chain | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | small_bot_farm | click_farm_contacts | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | naive_farm | 0.705 0.0 0.5 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | single_tree_clean | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | household_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | strict_disjoint_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | packed_cells_with_cushion | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | min_threshold_trickle | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | conductance_edge | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | seed_joiners | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | seed_rooted_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | early_bird | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | late_rollover | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | invite_chain | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | large_bot_farm | click_farm_contacts | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | naive_farm | 1.015 0.0 0.5 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+C0/B1 even split, sign-up only, no detection | click_farm | single_tree_clean | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | household_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | strict_disjoint_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | packed_cells_with_cushion | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | min_threshold_trickle | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | conductance_edge | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | seed_joiners | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | seed_rooted_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | early_bird | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | late_rollover | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | invite_chain | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+C0/B1 even split, sign-up only, no detection | click_farm | click_farm_contacts | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B2 step table per account | small_bot_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B2 step table per account | small_bot_farm | single_tree_clean | 14.765 0.0 0.397 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | small_bot_farm | household_cells | 21.69 0.0 0.34 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | small_bot_farm | strict_disjoint_cells | 15.328 0.0 0.333 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | small_bot_farm | packed_cells_with_cushion | 12.479 0.0 0.399 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | small_bot_farm | min_threshold_trickle | 5.14 0.0 0.286 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | small_bot_farm | conductance_edge | 15.328 0.0 0.333 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | small_bot_farm | seed_joiners | 10.455 0.0 0.665 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | small_bot_farm | seed_rooted_cells | 14.92 0.0 0.4 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | small_bot_farm | early_bird | 37.992 0.0 0.392 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | small_bot_farm | late_rollover | 1.612 0.0 0.077 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B2 step table per account | small_bot_farm | invite_chain | 31.484 0.0 0.391 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | small_bot_farm | click_farm_contacts | 15.328 0.0 0.333 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B2 step table per account | large_bot_farm | single_tree_clean | 8.537 0.0 0.513 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | household_cells | 15.279 0.0 0.325 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | strict_disjoint_cells | 17.85 0.0 0.34 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | packed_cells_with_cushion | 10.53 0.0 0.38 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | min_threshold_trickle | 3.427 0.0 0.244 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | conductance_edge | 17.792 0.0 0.341 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | seed_joiners | 6.578 0.0 0.663 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | seed_rooted_cells | 10.434 0.0 0.411 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | early_bird | 4.49 0.0 0.5 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | late_rollover | 0.833 0.0 0.118 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | invite_chain | 6.895 0.0 0.95 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | large_bot_farm | click_farm_contacts | 17.85 0.0 0.34 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B2 step table per account | click_farm | single_tree_clean | 13.178 0.0 0.52 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | household_cells | 23.325 0.0 0.328 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | strict_disjoint_cells | 22.555 0.0 0.327 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | packed_cells_with_cushion | 16.389 0.0 0.402 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | min_threshold_trickle | 13.285 0.0 0.306 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | conductance_edge | 22.555 0.0 0.327 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | seed_joiners | 10.554 0.0 0.662 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | seed_rooted_cells | 18.195 0.0 0.394 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | early_bird | 16.564 0.0 0.5 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | late_rollover | 3.137 0.0 0.156 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | invite_chain | 22.73 0.0 0.514 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B2 step table per account | click_farm | click_farm_contacts | 22.555 0.0 0.327 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+B3 no play requirement | small_bot_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | single_tree_clean | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | household_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | strict_disjoint_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | packed_cells_with_cushion | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | min_threshold_trickle | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | conductance_edge | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | seed_joiners | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | seed_rooted_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | early_bird | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | late_rollover | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | invite_chain | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | small_bot_farm | click_farm_contacts | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | single_tree_clean | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | household_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | strict_disjoint_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | packed_cells_with_cushion | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | min_threshold_trickle | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | conductance_edge | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | seed_joiners | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | seed_rooted_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | early_bird | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | late_rollover | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | invite_chain | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | large_bot_farm | click_farm_contacts | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | single_tree_clean | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | household_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | strict_disjoint_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | packed_cells_with_cushion | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | min_threshold_trickle | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | conductance_edge | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | seed_joiners | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | seed_rooted_cells | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | early_bird | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | late_rollover | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | invite_chain | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+B3 no play requirement | click_farm | click_farm_contacts | inf 0.0 0.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+household allowance 1 | small_bot_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': False, 'G4': True, 'G5': True}
+household allowance 1 | small_bot_farm | single_tree_clean | 25.672 0.0 0.263 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | small_bot_farm | household_cells | 27.302 0.0 0.187 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | small_bot_farm | strict_disjoint_cells | 27.302 0.0 0.187 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | small_bot_farm | packed_cells_with_cushion | 21.375 0.0 0.214 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | small_bot_farm | min_threshold_trickle | 4.752 0.0 0.215 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | small_bot_farm | conductance_edge | 27.302 0.0 0.187 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | small_bot_farm | seed_joiners | 15.341 0.0 0.508 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | small_bot_farm | seed_rooted_cells | 25.917 0.0 0.295 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | small_bot_farm | early_bird | 37.969 0.0 0.397 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | small_bot_farm | late_rollover | 2.656 0.0 0.061 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': True}
+household allowance 1 | small_bot_farm | invite_chain | 37.97 0.0 0.396 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | small_bot_farm | click_farm_contacts | 27.302 0.0 0.187 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | large_bot_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': False, 'G4': True, 'G5': True}
+household allowance 1 | large_bot_farm | single_tree_clean | 13.078 0.0 0.44 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | large_bot_farm | household_cells | 21.645 0.0 0.281 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | large_bot_farm | strict_disjoint_cells | 21.645 0.0 0.281 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | large_bot_farm | packed_cells_with_cushion | 16.439 0.0 0.338 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | large_bot_farm | min_threshold_trickle | 6.513 0.0 0.184 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | large_bot_farm | conductance_edge | 21.573 0.0 0.281 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | large_bot_farm | seed_joiners | 10.157 0.0 0.539 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | large_bot_farm | seed_rooted_cells | 18.29 0.0 0.321 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | large_bot_farm | early_bird | 13.271 0.0 0.5 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | large_bot_farm | late_rollover | 1.65 0.0 0.083 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': True}
+household allowance 1 | large_bot_farm | invite_chain | 11.113 0.0 0.998 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | large_bot_farm | click_farm_contacts | 21.645 0.0 0.281 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | click_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': False, 'G4': True, 'G5': True}
+household allowance 1 | click_farm | single_tree_clean | 20.451 0.0 0.394 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | click_farm | household_cells | 26.428 0.0 0.279 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | click_farm | strict_disjoint_cells | 26.428 0.0 0.279 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | click_farm | packed_cells_with_cushion | 19.624 0.0 0.35 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | click_farm | min_threshold_trickle | 19.516 0.0 0.199 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | click_farm | conductance_edge | 26.428 0.0 0.279 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | click_farm | seed_joiners | 13.261 0.0 0.513 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | click_farm | seed_rooted_cells | 25.123 0.0 0.275 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | click_farm | early_bird | 38.033 0.0 0.384 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | click_farm | late_rollover | 5.881 0.0 0.089 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': True}
+household allowance 1 | click_farm | invite_chain | 38.048 0.0 0.382 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+household allowance 1 | click_farm | click_farm_contacts | 26.428 0.0 0.279 {'G1': False, 'G2': True, 'G3': False, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | small_bot_farm | naive_farm | 0.0 0.00321 0.0 {'G1': True, 'G2': False, 'G3': True, 'G4': True, 'G5': True}
+R1 as registered (freeze above 3) | small_bot_farm | single_tree_clean | 14.793 0.00321 0.397 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | small_bot_farm | household_cells | 21.738 0.00321 0.34 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | small_bot_farm | strict_disjoint_cells | 15.368 0.00321 0.333 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | small_bot_farm | packed_cells_with_cushion | 12.484 0.00321 0.4 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | small_bot_farm | min_threshold_trickle | 5.17 0.00321 0.285 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | small_bot_farm | conductance_edge | 15.368 0.00321 0.333 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | small_bot_farm | seed_joiners | 10.459 0.00321 0.666 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | small_bot_farm | seed_rooted_cells | 14.957 0.00321 0.4 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | small_bot_farm | early_bird | 37.992 0.00321 0.393 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | small_bot_farm | late_rollover | 1.612 0.00321 0.077 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': True}
+R1 as registered (freeze above 3) | small_bot_farm | invite_chain | 31.484 0.00321 0.392 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | small_bot_farm | click_farm_contacts | 15.368 0.00321 0.333 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | naive_farm | 0.0 0.00321 0.0 {'G1': True, 'G2': False, 'G3': True, 'G4': True, 'G5': True}
+R1 as registered (freeze above 3) | large_bot_farm | single_tree_clean | 8.548 0.00321 0.513 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | household_cells | 15.297 0.00321 0.326 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | strict_disjoint_cells | 17.89 0.00321 0.34 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | packed_cells_with_cushion | 10.545 0.00321 0.38 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | min_threshold_trickle | 3.44 0.00321 0.244 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | conductance_edge | 17.832 0.00321 0.341 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | seed_joiners | 6.588 0.00321 0.663 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | seed_rooted_cells | 10.449 0.00321 0.411 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | early_bird | 4.49 0.00321 0.5 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | late_rollover | 0.833 0.00321 0.118 {'G1': True, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | invite_chain | 6.898 0.00321 0.951 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | large_bot_farm | click_farm_contacts | 17.89 0.00321 0.34 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | naive_farm | 0.0 0.00321 0.0 {'G1': True, 'G2': False, 'G3': True, 'G4': True, 'G5': True}
+R1 as registered (freeze above 3) | click_farm | single_tree_clean | 13.205 0.00321 0.52 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | household_cells | 23.366 0.00321 0.328 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | strict_disjoint_cells | 22.561 0.00321 0.328 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | packed_cells_with_cushion | 16.42 0.00321 0.402 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | min_threshold_trickle | 13.332 0.00321 0.305 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | conductance_edge | 22.561 0.00321 0.328 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | seed_joiners | 10.569 0.00321 0.663 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | seed_rooted_cells | 18.228 0.00321 0.394 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | early_bird | 16.564 0.00321 0.5 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | late_rollover | 3.137 0.00321 0.156 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | invite_chain | 22.759 0.00321 0.514 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+R1 as registered (freeze above 3) | click_farm | click_farm_contacts | 22.561 0.00321 0.328 {'G1': False, 'G2': False, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | single_tree_clean | 0.832 0.0 1.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | household_cells | 0.945 0.0 1.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | strict_disjoint_cells | 0.91 0.0 1.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | packed_cells_with_cushion | 0.738 0.0 0.995 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | min_threshold_trickle | 0.246 0.0 0.984 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | conductance_edge | 0.91 0.0 1.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | seed_joiners | 0.975 0.0 1.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | seed_rooted_cells | 0.772 0.0 1.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | early_bird | 1.487 0.0 1.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | late_rollover | 0.152 0.0 0.819 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | invite_chain | 1.277 0.0 1.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | small_bot_farm | click_farm_contacts | 0.91 0.0 1.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | single_tree_clean | 0.849 0.0 0.996 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | household_cells | 0.863 0.0 0.996 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | strict_disjoint_cells | 0.876 0.0 0.998 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | packed_cells_with_cushion | 0.761 0.0 0.996 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | min_threshold_trickle | 0.215 0.0 0.995 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | conductance_edge | 0.871 0.0 1.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | seed_joiners | 0.852 0.0 0.999 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | seed_rooted_cells | 0.87 0.0 1.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | early_bird | 0.77 0.0 1.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | late_rollover | 0.153 0.0 0.645 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | invite_chain | 0.965 0.0 1.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | large_bot_farm | click_farm_contacts | 0.876 0.0 0.998 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | naive_farm | 0.0 0.0 0.0 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': True}
+PLAY: paid per verified hour, inviters +10% | click_farm | single_tree_clean | 1.05 0.0 0.995 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | household_cells | 1.08 0.0 0.999 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | strict_disjoint_cells | 1.044 0.0 1.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | packed_cells_with_cushion | 1.024 0.0 0.992 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | min_threshold_trickle | 0.863 0.0 0.986 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | conductance_edge | 1.044 0.0 1.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | seed_joiners | 1.056 0.0 1.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | seed_rooted_cells | 1.148 0.0 0.999 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | early_bird | 1.215 0.0 1.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | late_rollover | 0.586 0.0 0.832 {'G1': True, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | invite_chain | 1.387 0.0 1.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}
+PLAY: paid per verified hour, inviters +10% | click_farm | click_farm_contacts | 1.044 0.0 1.0 {'G1': False, 'G2': True, 'G3': True, 'G4': True, 'G5': False}

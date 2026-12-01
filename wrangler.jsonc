@@ -1,0 +1,7 @@
+{
+  // verify.gameladder.io: a static site, no server code. Everything it shows is in site/.
+  "name": "gameladder-verify",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./site" },
+  "routes": [{ "pattern": "verify.gameladder.io", "custom_domain": true }]
+}

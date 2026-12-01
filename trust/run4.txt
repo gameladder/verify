@@ -1,0 +1,13 @@
+pass G1 14 of 45
+(2.437, 0.057, 0, 0, 12, 'click_farm', 'small_footprint_sniper')
+(2.211, 0.079, 0, 0, 96, 'click_farm', 'human_pace_marathon')
+(2.094, 0.051, 0, 0, 155, 'click_farm', 'exact_boundary_80')
+(2.092, 0.043, 0, 0, 145, 'click_farm', 'sprint_late_80')
+(2.089, 0.053, 0, 0, 144, 'click_farm', 'shared_day_stacking')
+(2.082, 0.052, 0, 0, 201, 'click_farm', 'household_one_device_cells')
+(2.077, 0.051, 0, 0, 154, 'click_farm', 'rented_honest_contacts')
+(2.071, 0.058, 0, 0, 112, 'click_farm', 'honest_link_joiners_80')
+(2.07, 0.057, 0, 0, 160, 'click_farm', 'light_inviter_cells')
+(2.063, 0.051, 0, 0, 151, 'click_farm', 'ghost_cells_80')
+(1.932, 0.042, 0, 0, 124, 'click_farm', 'relay_chain_80')
+(1.609, 0.087, 0, 8, 12, 'small_bot_farm', 'small_footprint_sniper')

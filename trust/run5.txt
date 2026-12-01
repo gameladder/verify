@@ -1,0 +1,2 @@
+PLAY invite_share 0.1 | pass 63 of 84 | worst [(1.487, 'small_bot_farm', 'early_bird'), (1.387, 'click_farm', 'invite_chain'), (1.277, 'small_bot_farm', 'invite_chain'), (1.215, 'click_farm', 'early_bird'), (1.169, 'click_farm', 'small_footprint_sniper')]
+PLAY invite_share 0.05 | pass 63 of 84 | worst [(1.487, 'small_bot_farm', 'early_bird'), (1.334, 'click_farm', 'invite_chain'), (1.225, 'small_bot_farm', 'invite_chain'), (1.215, 'click_farm', 'early_bird'), (1.178, 'click_farm', 'small_footprint_sniper')]

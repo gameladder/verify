@@ -1,0 +1,514 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Every claim about Gameladder Bits, traced to a Lean proof, a check that runs in the page, or a simulation anyone can rerun.">
+<title>Bits Audit Directory</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Layout: an auditor's case file. Left, the claim tree; right, one claim at a time with its evidence, down to a floor. */
+:root {
+  --bg: #F3F5F7; --panel: #FFFFFF; --ink: #15202B; --muted: #566270; --line: #D8DEE5; --accent: #1F4FA8;
+  --proven: #17794A; --checked: #1F4FA8; --measured: #A0620A; --reported: #6B5B95; --needs: #56606B; --conflict: #B3261E; --counsel: #7A3E9D;
+  --tint: rgba(31,79,168,.06);
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0F151C; --panel: #161E27; --ink: #E4E9EF; --muted: #93A0AE; --line: #273342; --accent: #7FA8F0;
+  --proven: #4FC28A; --checked: #7FA8F0; --measured: #E0A24A; --reported: #ADA0D8; --needs: #9AA6B2; --conflict: #F0776E; --counsel: #C79AE6;
+  --tint: rgba(127,168,240,.08); color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #0F151C; --panel: #161E27; --ink: #E4E9EF; --muted: #93A0AE; --line: #273342; --accent: #7FA8F0;
+  --proven: #4FC28A; --checked: #7FA8F0; --measured: #E0A24A; --reported: #ADA0D8; --needs: #9AA6B2; --conflict: #F0776E; --counsel: #C79AE6;
+  --tint: rgba(127,168,240,.08); color-scheme: dark }
+* { box-sizing: border-box }
+body { background: var(--bg); color: var(--ink); font: 15px/1.55 var(--sans); margin: 0;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); padding-block: 28px 56px }
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px }
+h1, h2, h3 { margin: 0; text-wrap: balance; font-weight: 600 }
+h1 { font-size: 30px; letter-spacing: -.01em }
+h2 { font-size: 22px }
+h3 { font-size: 15px }
+p { margin: 0 }
+a { color: var(--accent) }
+code, .mono { font-family: var(--mono); font-size: 13px }
+.lede { color: var(--muted); max-width: 72ch }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted) }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 10px }
+.pill { display: inline-flex; align-items: center; gap: 6px; font: 500 11.5px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase;
+  padding: 5px 8px; border-radius: 4px; border: 1px solid currentColor; white-space: nowrap }
+.pill .n { font-variant-numeric: tabular-nums }
+.s-proven { color: var(--proven) } .s-checked { color: var(--checked) } .s-measured { color: var(--measured) }
+.s-reported { color: var(--reported) } .s-needs { color: var(--needs) } .s-conflict { color: var(--conflict) } .s-counsel { color: var(--counsel) } .s-open { color: var(--needs) }
+.s-needs.pill, .s-open.pill { border-style: dashed }
+.grid { display: grid; grid-template-columns: 330px minmax(0,1fr); gap: 24px; align-items: start }
+nav { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px 10px; position: sticky; top: calc(env(safe-area-inset-top, 0px) + 12px);
+  max-height: calc(100vh - 24px); overflow: auto }
+nav .group { display: flex; flex-direction: column; gap: 2px; padding-block: 6px }
+nav .group + .group { border-top: 1px solid var(--line) }
+nav .gt { padding: 4px 8px; font: 600 12px/1.3 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted) }
+nav a { display: grid; grid-template-columns: 10px minmax(0,1fr); gap: 8px; align-items: baseline; padding: 5px 8px; border-radius: 5px; color: var(--ink); text-decoration: none; font-size: 13.5px; line-height: 1.35 }
+nav a:hover, nav a:focus-visible { background: var(--tint); outline: none }
+nav a[aria-current="true"] { background: var(--tint); box-shadow: inset 2px 0 0 var(--accent) }
+.dot { width: 9px; height: 9px; border-radius: 2px; background: currentColor; transform: translateY(1px) }
+.dot.dash { background: transparent; border: 1.5px dashed currentColor }
+main { display: flex; flex-direction: column; gap: 16px; min-width: 0 }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0 }
+.head { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between }
+.statement { font-size: 17px; line-height: 1.5; max-width: 72ch }
+.rests { display: flex; flex-wrap: wrap; gap: 8px; align-items: center }
+.rests a { font: 13px var(--mono); text-decoration: none; padding: 4px 8px; border: 1px solid var(--line); border-radius: 4px; color: var(--ink); display: inline-flex; gap: 6px; align-items: center }
+.rests a:hover, .rests a:focus-visible { border-color: var(--accent); outline: none }
+.ev { border-top: 1px solid var(--line); padding-top: 14px; display: flex; flex-direction: column; gap: 8px }
+.ev-k { display: flex; gap: 10px; align-items: center; flex-wrap: wrap }
+.kv { display: grid; grid-template-columns: 140px minmax(0,1fr); gap: 4px 14px; font-size: 13.5px }
+.kv dt { color: var(--muted) } .kv dd { margin: 0; min-width: 0; overflow-wrap: anywhere }
+.result { font: 500 13px var(--mono); padding: 6px 10px; border-radius: 5px; background: var(--tint); display: inline-flex; gap: 8px; align-items: center; width: fit-content }
+.result.pass { color: var(--proven) } .result.fail { color: var(--conflict) }
+details summary { cursor: pointer; color: var(--muted); font-size: 13px }
+pre { margin: 6px 0 0; padding: 12px; background: var(--bg); border: 1px solid var(--line); border-radius: 6px; overflow-x: auto; font: 12.5px/1.5 var(--mono) }
+table { border-collapse: collapse; font-size: 13.5px; font-variant-numeric: tabular-nums }
+th, td { text-align: left; padding: 6px 12px 6px 0; border-bottom: 1px solid var(--line); vertical-align: top }
+th { color: var(--muted); font-weight: 500 }
+.tablewrap { overflow-x: auto }
+.note { color: var(--muted); font-size: 13.5px; max-width: 72ch }
+button { font: 500 13px var(--sans); color: var(--accent); background: transparent; border: 1px solid var(--accent); border-radius: 5px; padding: 6px 10px; cursor: pointer }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
+.summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; display: flex; flex-direction: column; gap: 4px }
+.tile .big { font: 600 26px/1 var(--sans); font-variant-numeric: tabular-nums }
+.tile .lab { font-size: 12.5px; color: var(--muted) }
+@media (max-width: 860px) { .grid { grid-template-columns: minmax(0,1fr) } nav { position: static; max-height: none; order: 2 } main { order: 1 } .kv { grid-template-columns: minmax(0,1fr) } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header style="display:flex; flex-direction:column; gap:10px">
+    <p class="eyebrow">Gameladder · Bits · for external auditors</p>
+    <h1>Bits Audit Directory</h1>
+    <p class="lede">Every claim we make about Bits, each traced down to what backs it: a Lean proof we compiled, a check that runs in this page, a simulation you can rerun, a figure we only read in a design doc, or a question that belongs to counsel. Each sentence says no more than its evidence; where today’s design has moved past what is proven, the page says so. Corrected after an independent review on 2026-12-01.</p>
+    <div class="legend" id="legend"></div>
+  </header>
+  <section class="summary" id="summary" aria-label="Claims by status"></section>
+  <div class="grid">
+    <nav id="nav" aria-label="Claims"></nav>
+    <main id="main"></main>
+  </div>
+</div>
+
+<script>
+/* ---------- status vocabulary ---------- */
+var STATUS = {
+  proven:   {label: 'Proven (v3)', blurb: 'A Lean 4 theorem about the v3 chain model, compiled by us under --trust=0. The sentence says no more than the theorem.'},
+  checked:  {label: 'Checked here', blurb: 'An executable check that runs in this page when it loads.'},
+  measured: {label: 'Measured', blurb: 'A simulation result with a pass rule fixed before the run; the script reproduces it.'},
+  reported: {label: 'Reported', blurb: 'Stated in a design document; we have not rerun or located the evidence ourselves.'},
+  needs:    {label: 'Needs proof', blurb: 'Holds in the current design and in our checks, but no Lean theorem yet.'},
+  conflict: {label: 'Conflict', blurb: 'A current decision contradicts a proven v3 theorem; the proof must be redone.'},
+  counsel:  {label: 'Counsel', blurb: 'The floor is a legal opinion, not mathematics.'},
+  open:     {label: 'Open', blurb: 'Not designed yet.'}
+};
+var LEAN_RUN = 'Compiled 2026-12-01 on the DGX Spark: lake env lean --trust=0, Lean 4.33.0, exit 0, no warnings. File last changed in bitblock commit ff41079 (2026-11-30).';
+var V3 = 'proofs/BitblockProof/BitsEconomyV3Refinement.lean (mirrored from the chain repository at ff41079)';
+
+/* ---------- seeded PRNG for checks ---------- */
+function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+/* ---------- executable checks ----------
+   Each check takes `broken`. broken=false runs the rule and must pass; broken=true runs a mutated rule
+   that must FAIL. A check counts only if it does both. Mutations target the bug most likely in real
+   code (rounding direction, an off-by-one, a missed debit), not the deletion of the rule. */
+var BASE = {
+  capNew: function (broken) {
+    // Outstanding supply never exceeds the cap: rewards are minted only into the room under the cap,
+    // and burned room can be minted again. The mutant mints a reward without the clamp.
+    var r = rng(7), S = 25000n, cap = 30000n, atCap = 0;
+    for (var i = 0; i < 20000; i++) {
+      if (r() < 0.6) { var room = cap - S; var want = BigInt(Math.floor(r() * 40)); S += (broken && i % 997 === 0) ? want : (want < room ? want : room); }
+      else { var b = BigInt(Math.floor(r() * 30)); if (b > S) b = S; S -= b; }
+      if (S === cap) atCap++;
+      if (S > cap) return {pass: false, detail: 'step ' + i + ': supply ' + S + ' above cap ' + cap};
+    }
+    return {pass: true, detail: '20,000 random reward mints and fee burns (' + atCap + ' steps exactly at the cap): supply never went above it.'};
+  },
+  consNew: function (broken) {
+    // Exact conservation with burns: balances + reserve = minted - burned, integers only.
+    var r = rng(23), n = 12, bal = [], reserve = 0n, minted = 0n, burned = 0n;
+    for (var k = 0; k < n; k++) { bal.push(1000n); minted += 1000n; }
+    for (var i = 0; i < 20000; i++) {
+      var a = Math.floor(r() * n), c = Math.floor(r() * n), x = r();
+      if (x < 0.6) {
+        var gross = BigInt(2 + Math.floor(r() * 50)); if (bal[a] < gross) continue;
+        var tax = (gross * 200n + 9999n) / 10000n;
+        bal[a] -= broken ? gross - 1n : gross;            // mutant: debits one Bit too few
+        bal[c] += gross - tax; reserve += tax;
+      }
+      else if (x < 0.8) { var m = BigInt(Math.floor(r() * 20)); bal[a] += m; minted += m; }
+      else { var bb = BigInt(Math.floor(r() * 20)); if (bal[a] < bb) bb = bal[a]; bal[a] -= bb; burned += bb; }
+      var sum = reserve; for (var j = 0; j < n; j++) sum += bal[j];
+      if (sum !== minted - burned) return {pass: false, detail: 'step ' + i + ': ledger ' + sum + ' vs minted−burned ' + (minted - burned)};
+    }
+    return {pass: true, detail: '20,000 random transfers (tax rounded up), mints and burns: after every one, balances + reserve = minted − burned exactly.'};
+  },
+  taxCeil: function (broken) {
+    // The tax equals ceil(gross x bps / 10,000) exactly, for every tax rate the config allows.
+    for (var bps = 1n; bps <= 5000n; bps += 37n) {
+      for (var g = 2n; g <= 3000n; g++) {
+        var exact = (g * bps + 9999n) / 10000n;
+        var t = broken ? (g * bps + 5000n) / 10000n : (g * bps + 9999n) / 10000n;   // mutant: rounds to nearest
+        if (t !== exact || t < 1n || g - t < 1n) return {pass: false, detail: 'bps ' + bps + ', transfer ' + g + ': tax ' + t + ', expected ' + exact};
+      }
+    }
+    return {pass: true, detail: 'Every transfer of 2 to 3,000 Bits at 136 tax rates from 0.01% to 50%: tax is exactly the rounded-up rate, at least 1, and the recipient gets at least 1.'};
+  },
+  events: function (broken) {
+    // Supporter account: admins can withdraw only what supporters gave, in total, ever.
+    var r = rng(31), given = 0n, out = 0n;
+    for (var i = 0; i < 20000; i++) {
+      if (r() < 0.5) { given += BigInt(1 + Math.floor(r() * 99)); }
+      else {
+        var limit = broken ? given + 1n : given;          // mutant: off by one
+        var want = r() < 0.5 ? limit - out : BigInt(Math.floor(r() * 60));   // half the time: withdraw all the surplus
+        if (out + want <= limit) out += want;
+      }
+      if (out > given) return {pass: false, detail: 'step ' + i + ': withdrew ' + out + ' of ' + given + ' given'};
+    }
+    return {pass: true, detail: '20,000 random gifts and withdrawal requests: admins withdrew ' + out + ', never more than the ' + given + ' supporters gave.'};
+  },
+  hold: function (broken) {
+    // Redemption escrow: settlement is refused until 403,200 blocks after the REQUEST, and a config
+    // with a shorter hold is invalid. The mutant measures from the last block instead of the request.
+    var HOLD = 403200, MIN = 14 * 24 * 3600 / 3;
+    function validCfg(hold) { return hold >= MIN; }
+    if (!validCfg(HOLD) || validCfg(0) || validCfg(MIN - 1)) return {pass: false, detail: 'config rule wrong'};
+    var refused = 0, allowed = 0;
+    for (var age = HOLD - 3000; age <= HOLD + 3000; age++) {
+      var requestedAt = 1000000, now = requestedAt + age, lastBlock = now - 1;
+      var start = broken ? lastBlock - HOLD + 1 : requestedAt;
+      var ok = now >= start + HOLD;
+      if (ok && age < HOLD) return {pass: false, detail: 'settled ' + (HOLD - age) + ' block(s) early'};
+      if (!ok && age >= HOLD) return {pass: false, detail: 'refused at ' + age + ' blocks'};
+      if (ok) allowed++; else refused++;
+    }
+    return {pass: true, detail: 'Every settlement from 3,000 blocks before to 3,000 after the hold: ' + refused + ' early ones refused, ' + allowed + ' on-time ones allowed; holds shorter than 403,200 blocks are rejected as config.'};
+  }
+};
+var PLACEHOLDER = {};
+var CHECKS = {};
+Object.keys(BASE).forEach(function (k) {
+  CHECKS[k] = function () {
+    var good = BASE[k](false), bad = BASE[k](true);
+    return {pass: good.pass && !bad.pass, detail: good.detail + (bad.pass ? ' But the mutated rule also passed, so this check proves nothing.' : ' The mutated rule fails it (' + bad.detail + ').')};
+  };
+});
+
+/* ---------- the claim tree ---------- */
+var GROUPS = [
+  {title: 'Root', ids: ['root']},
+  {title: 'Supply', ids: ['supply', 'cap_v3', 'cap_new', 'postcap', 'burns', 'supporter']},
+  {title: 'Conservation', ids: ['cons', 'cons_v3', 'cons_new', 'integer']},
+  {title: 'Reserve', ids: ['reserve', 'keyless', 'lambda', 'payouts', 'band', 'giveaway']},
+  {title: 'Price & cash-out', ids: ['price', 'dev100', 'cashout']},
+  {title: 'Access', ids: ['access', 'stranger', 'minor', 'testnet', 'paidentry', 'hold', 'broker']},
+  {title: 'Genesis & trust', ids: ['genesis', 'gen_rule', 'gen_households', 'gen_sending']},
+  {title: 'Privacy', ids: ['pii', 'local']},
+  {title: 'Legal floor', ids: ['legal']},
+  {title: 'What the proofs assume', ids: ['assume', 'leanrust', 'findings', 'opensource']}
+];
+var PARENTS = {root: 1, supply: 1, cons: 1, reserve: 1, access: 1, genesis: 1};
+var META = {findings: 1, opensource: 1, legal: 1, assume: 1, leanrust: 1};
+
+function lean(thms, says, axioms) { return {kind: 'lean', thms: thms, says: says, axioms: axioms}; }
+var SIM2 = 'economy/cap_sim2.py (monthly, 20 years; gates G1–G4 and bad designs B1–B4 written into the file before the runs)';
+
+var N = {
+  root: {title: 'Bits can be trusted without trusting Gameladder',
+    statement: 'Anyone can check that supply is capped, every Bit is accounted for, the reserve pays out only by rule, prices and cash-out follow published rules, unsafe transfers are refused, and no personal data reaches the chain.',
+    rests: ['supply', 'cons', 'reserve', 'price', 'access', 'genesis', 'pii', 'legal'],
+    ev: [{kind: 'text', title: 'How to read this page', body: 'A claim is only as strong as its weakest support, and this page computes it that way: a parent’s status is the weakest status among the claims it rests on. The v3 chain rules are proven in Lean against a model of the chain; several of today’s decisions (burns, the 30T cap, 100% to developers, a daily price, a 10% cash-out fee) are newer than those proofs. Read “What the proofs assume” before relying on any green mark.'}]},
+
+  supply: {title: 'Supply never exceeds the cap and stops growing once it is reached',
+    statement: 'Genesis is 25T Bits. Play rewards mint up to a 30T cap over six years; after that a Bit can be minted only to replace one that was burned.',
+    rests: ['cap_v3', 'cap_new', 'postcap', 'burns', 'supporter']},
+  cap_v3: {title: 'v3: cumulative fresh minting never exceeds the configured cap', status: 'proven',
+    statement: 'In the v3 model, starting from a valid state, the total ever freshly minted stays at or below the configured cap after any block.',
+    ev: [lean(['applyBitsV3Block_freshMintedF_le_cap', 'applyBitsV3Step_freshMintedF_monotone'],
+      'Given ValidBitsV3State st: (applyBitsV3Block st ops).freshMintedF ≤ (applyBitsV3Block st ops).cfg.capBits. The companion lemma minting_past_cap_breaks_cap is plain arithmetic, ¬(cap + amt ≤ cap); it does not touch the chain model.',
+      '[propext, Classical.choice, Quot.sound]')]},
+  cap_new: {title: 'Today’s rule: outstanding supply stays under the cap, and burned room can be re-minted', status: 'needs',
+    statement: 'Supply ≤ 30T after every step: play rewards are minted only into the room under the cap, and room freed by fee burns can be minted again.',
+    ev: [{kind: 'check', id: 'capNew'}, {kind: 'text', title: 'What a proof must cover', body: 'v3 caps cumulative minting; today’s rule caps outstanding supply and re-mints burned room. That is a different invariant with no Lean theorem yet.'}]},
+  postcap: {title: 'After the cap, mints only replace burns', status: 'conflict',
+    statement: 'Today’s design re-mints burned room after the cap, so supply holds at the cap.',
+    ev: [lean(['settleWeekV3_postCap_zero_fresh'], 'Given a valid state with freshMintedF = capBits, settling a week leaves freshMintedF = capBits: in v3 there is no fresh minting after the cap at all, burned or not.', '[propext, Classical.choice, Quot.sound]'),
+      {kind: 'text', title: 'Why this is a conflict', body: 'The v3 theorem rules out exactly what the new design does (minting burned room back). The theorem must be replaced, not cited. The simulation below only confirms the model applies the rule; mints equal burns because the rule says so.'},
+      {kind: 'sim', script: SIM2, rule: 'G2: every year after the cap, supply growth ≤ +0.1% (shrinking allowed).', head: ['Case', 'Growth each year after the cap', 'Verdict'], rows: [['As designed', '0.000%', 'pass'], ['Mint past the cap (B2)', '+1.0%', 'reject']]}]},
+  burns: {title: 'Burns are allowed', status: 'conflict',
+    statement: 'Today’s design burns a quarter of every trading fee. v3 has no burn at all.',
+    ev: [lean(['burning_redemption_breaks_conservation'], 'Plain arithmetic: a burn of a positive amount breaks the v3 equation “balances + escrow + reserve = cumulative minted”. It shows v3 has no room for burns; it is not a theorem about the chain step.', 'compiled in the same file'),
+      {kind: 'text', title: 'What has to change', body: 'The conservation law becomes “= minted − burned”, with new theorems for the step function. See Conservation with burns.'}]},
+  supporter: {title: 'Supporter gifts go to a public account; admins withdraw only what was given', status: 'needs',
+    statement: 'Supporters send Bits to a supporter account kept apart from the reserve. Admins can withdraw from it only up to the total supporters gave; every gift and withdrawal is on the chain. Gifts move Bits; they do not change supply.',
+    ev: [{kind: 'check', id: 'events'},
+      {kind: 'text', title: 'Not in the chain yet', body: 'Decided 2026-12-01: donations are tracked and admins can withdraw the surplus. Kept separate from the reserve so the reserve stays keyless. Proposed: two admins sign, a short delay, every withdrawal published. The chain needs the account, the withdrawal rule and a theorem that withdrawals never exceed gifts.'}]},
+  cons: {title: 'No Bit appears or disappears except by a published rule',
+    statement: 'After every block, all balances, escrow and the reserve add up to everything minted minus everything burned, in whole numbers.',
+    rests: ['cons_v3', 'cons_new', 'integer']},
+  cons_v3: {title: 'v3: every step and block preserves the ledger invariant', status: 'proven',
+    statement: 'In the v3 model, starting from a valid state, every block leaves the state valid; validity includes exact supply accounting.',
+    ev: [lean(['applyBitsV3Block_preserves_valid', 'applyBitsV3Step_preserves_valid', 'balCreditList_totalSupply'], 'Given ValidBitsV3State st: ValidBitsV3State (applyBitsV3Block st ops). Note: the file never exhibits a valid state, so “starting from a valid state” is assumed, not shown satisfiable (see What the proofs assume).', '[propext, Classical.choice, Quot.sound]'),
+      lean(['purchaseSplitV3_exact_conservation', 'secondaryTradeV3_exact_conservation'], 'Arithmetic: floor(amount × bps) + (amount − floor(amount × bps)) = amount for any bps ≤ 100%. Holds for any split, including 100% to the developer.', '[propext, Quot.sound]')]},
+  cons_new: {title: 'Conservation with burns', status: 'needs',
+    statement: 'Balances + reserve = minted − burned, exactly, after every transfer, mint and burn.',
+    rests: ['burns'],
+    ev: [{kind: 'check', id: 'consNew'}]},
+  integer: {title: 'The transfer tax rounds up and never eats the whole transfer', status: 'proven',
+    statement: 'For any transfer of at least 2 Bits and any tax rate from 0.01% to 50%, the tax is at least 1 and less than the transfer.',
+    ev: [lean(['transferTaxV3_pos_and_lt_gross', 'ceilBpsV3_pos_of_pos', 'floorBpsV3_le_self'], 'For 2 ≤ gross and 1 ≤ taxBps ≤ 5000: 1 ≤ ceilBpsV3 gross taxBps < gross. Lean’s natural numbers say nothing about floating point in the code; a search found no f32/f64 in bits_economy_3.rs, but other crates were not checked.', 'compiled in the same file'), {kind: 'check', id: 'taxCeil'}]},
+
+  reserve: {title: 'The reserve is keyless, pays out by rule, and stays near 20%',
+    statement: 'Nobody holds a key to the reserve; the weekly payout amount is bounded by formula; under the supply rules the reserve stays within 15–25% of supply.',
+    rests: ['keyless', 'lambda', 'payouts', 'band', 'giveaway']},
+  keyless: {title: 'No one can sign for the reserve', status: 'reported',
+    statement: 'The reserve account has no signing key; the chain refuses any transaction it would have to authorise.',
+    ev: [{kind: 'doc', where: 'Chain design notes (not yet public), law L4', body: 'Listed there as a Lean theorem, but the Lean model has no keys or signers at all, so it cannot state this. What it could prove quickly: only a weekly settlement lowers the reserve, and by at most floor(R × λ). That theorem does not exist yet.'}]},
+  lambda: {title: 'The weekly payout rate stays inside its configured bounds and moves slowly', status: 'proven',
+    statement: 'Each week’s payout rate stays between the configured minimum and maximum (3% and 14% in the default config) and changes by at most the configured step. The amount actually paid can be lower, down to zero.',
+    ev: [lean(['dynamicLambdaV3_in_bounds', 'dynamicLambdaV3_slew_bounded', 'clampInt_bounds', 'clampNat_bounds'], 'For any valid lambda config g and a previous rate inside its bounds: g.lambdaMinBps ≤ computeDynamicLambdaV3 … ≤ g.lambdaMaxBps, and the change from the previous rate is at most the configured step. A bound on the RATE, for any valid config.', 'dynamicLambdaV3_slew_bounded: [propext, Classical.choice, Quot.sound]')]},
+  payouts: {title: 'Who receives the weekly payouts is decided by the chain', status: 'open',
+    statement: 'The recipients and the inputs of each weekly settlement are derived from on-chain data, not chosen by whoever submits the settlement.',
+    ev: [{kind: 'text', title: 'Not covered by any proof', body: 'In the Lean model, a weekly settlement takes the payout list and the EMA inputs as free arguments (settleWeek dW emaInflow emaNFast emaNSlow payouts). The formula bounds how much leaves the reserve; it does not constrain who receives it. The Rust code derives some inputs from state; the model does not. Needed: either derive recipients and inputs in the model, or state who may submit a settlement and prove the derivation.'}]},
+  band: {title: 'The reserve stays within 15–25% of supply', status: 'measured',
+    statement: 'Fees refill the reserve and its payouts follow its gap to 20%, so it holds near 20% across trading volumes from 5% to 20% of free Bits a month.',
+    ev: [{kind: 'sim', script: SIM2, rule: 'G3: from month 13 to month 240, the reserve stays within 15–25% of supply.', head: ['Scenario (20 years)', 'Reserve range', 'Verdict'], rows: [['As designed', '19.6–19.9%', 'pass'], ['Trading fees doubled from year 3', '19.5–19.8%', 'pass'], ['Half of every fee burned', '19.7–19.9%', 'pass'], ['10% reserve drain in month 61 (B4)', 'falls to 9.6%', 'reject']]},
+      {kind: 'text', title: 'Limits of this measurement', body: 'The reserve holds largely because its payout rule pays out what came in and chases the 20% target; the band fails only when an outside drain exceeds fee income. Trading volume is an assumption, so the result is reported across a range rather than at one point. The model has no price, demand or individual holders.'}]},
+  giveaway: {title: 'How much can be given away outside the rules', status: 'measured',
+    statement: 'A giveaway paid from the reserve on top of normal rewards is safe only up to a level that depends on how much players trade.',
+    ev: [{kind: 'sim', script: SIM2, rule: 'G3 over 20 years; the largest giveaway from year 5 that still passes.', head: ['Trading volume (share of free Bits / month)', 'Largest safe giveaway', ''], rows: [['5%', '1.0% of supply / yr', ''], ['10% (base case)', '1.8% / yr', ''], ['20%', '3.2% / yr', ''], ['3% / yr at base volume (B3)', 'reserve empties', 'reject']]}]},
+
+  price: {title: 'Players buy Bits at a fixed list price', status: 'open',
+    statement: 'After the genesis event, players can buy Bits through a licensed payment partner at a published, fixed list price. Players cannot sell Bits back.',
+    ev: [{kind: 'text', title: 'Decided, not built', body: 'Decided 2026-12-01: a closed loop, as Robux works. The daily algorithmic price is dropped. The Bits sold come from Gameladder’s 10% of developer payouts and from supporter-account withdrawals; nothing is minted to sell. Nothing is sold during the genesis event.'}]},
+  dev100: {title: 'Developers receive 100% of every game-pass price', status: 'needs',
+    statement: 'Today’s decision: no platform or reserve cut at purchase.',
+    ev: [{kind: 'text', title: 'What changes', body: 'The split arithmetic is proven for any percentage, including 100% (purchaseSplitV3_exact_conservation). What conflicts is the design document’s 80/20 split and the reserve’s lost purchase-fee income; the chain config and the docs must change, and the reserve simulation already assumes no purchase fee.'}]},
+  cashout: {title: 'Developer payouts: verified developers only, by contract, 10% to Gameladder', status: 'conflict',
+    statement: 'After the genesis event, a verified developer with a signed developer agreement is paid in money through a licensed payout partner; Gameladder keeps 10% of the Bits. Players never cash out.',
+    rests: ['hold', 'legal'],
+    ev: [{kind: 'text', title: 'Conflicts with the model', body: 'In the Lean model, settling a redemption sends 100% of the redeemed Bits to the reserve and any account can request one. Needed: redemption limited to developer accounts, the 10% split to a Gameladder account, and a genesis-phase switch that keeps payouts off during the event.'}]},
+  access: {title: 'Bits can’t be moved or cashed out in unsafe ways',
+    statement: 'Strangers, minors and paid-entry contests are refused by the chain itself, and cash-out waits out a hold.',
+    rests: ['stranger', 'minor', 'testnet', 'paidentry', 'hold', 'broker']},
+  stranger: {title: 'Below the verified tier, a transfer without a friend proof is refused', status: 'proven',
+    statement: 'Any account below Verified Adult that sends a transfer not marked as going to a friend is refused, and nothing changes. Whether a friend proof is genuine, and the friendship’s age, are not modelled; gift caps exist only in the Rust code.',
+    ev: [lean(['unverified_stranger_transfer_blocked'], 'If tierGetV3 st.tiers sender ≠ verifiedAdult, then applyBitsV3Step st (.transfer sender recipient gross false) h = (.rejectedPolicy, st). The friend flag is an input to the step.', 'none: the proof uses no axioms')]},
+  minor: {title: 'A guardian-linked minor’s redemption request without consent is refused', status: 'proven',
+    statement: 'For an account in the guardian-linked minor tier, a redemption request without the guardian-consent flag is refused and changes nothing. Whether consent is genuine is not modelled.',
+    ev: [lean(['minor_redemption_requires_guardian'], 'If the requester’s tier is guardianLinkedMinor and the guardian flag is false, the request is not admitted and the state is unchanged.', '[propext]')]},
+  testnet: {title: 'With redemptions disabled, a redemption request is refused', status: 'needs',
+    statement: 'While redemptions are switched off, every redemption request is refused. Settling an existing redemption does not check the switch.',
+    ev: [lean(['testnet_forbids_redemption'], 'If cfg.redemptionsEnabled = false, then requestRedemption returns (.rejectedPolicy, st). Covers requests only; settleRedemption never reads the switch, and lab mode (cfg.lab) is not modelled.', 'compiled in the same file')]},
+  paidentry: {title: 'A skill prize with an entry fee is refused', status: 'proven',
+    statement: 'Funding a skill prize pool with a non-zero entry fee is refused. The purchase-required flag and other ways to run a contest are not covered by this theorem.',
+    ev: [lean(['skillPrizeV3_forbids_paid_entry'], 'If entryFee ≠ 0, then fundSkillPrize … = (.rejectedPolicy, st).', 'compiled in the same file')]},
+  hold: {title: 'Cash-out settles only after a 14-day escrow from the request', status: 'needs',
+    statement: 'A redemption is escrowed when requested and can be settled no earlier than 403,200 blocks (about 14 days) later.',
+    ev: [{kind: 'check', id: 'hold'}, {kind: 'text', title: 'What the model has, and lacks', body: 'The model records holdUntilHeight = request height + redemptionHoldBlocks, but its config validity has no lower bound, so a 0-block hold is valid. Needed: redemptionHoldBlocks ≥ 403,200 in the config rules, and a theorem that settlement is refused before holdUntilHeight. Earlier versions of this page described a hold on Bits received by transfer; that is not what the design or the model says.'}]},
+  broker: {title: 'Broker drains are cut by 99.78%', status: 'reported',
+    statement: 'The 7-day friend-age rule plus a per-receiver weekly inbound cap cut a 500-seller broker drain from 98.0% to 0.22%.',
+    ev: [{kind: 'doc', where: 'Chain design notes (not yet public), scenario S11', body: 'Reported by the chain session’s simulator; not rerun here. The residual attack in that scenario uses 100 identity-verified adult accounts as mules.'}]},
+
+  genesis: {title: 'The genesis event cannot be farmed for more than real play earns',
+    statement: 'Fake-account farms get no more of the 20T per hour of play than an honest player does, honest players are not wrongly frozen, and farms cannot move what they collect out during the event.',
+    rests: ['gen_rule', 'gen_households', 'gen_sending']},
+  gen_rule: {title: 'Genesis pays one flat value per verified hour', status: 'measured',
+    statement: 'Every verified hour earns the same, handed out at milestones (2–80 h) and settled at the close; inviters earn 5% of their direct invitees’ hours. Across 28 attack strategies from two blind red-team rounds, no farm earns more than about 10% above an honest player’s rate per hour.',
+    ev: [{kind: 'sim', script: 'trust/ (trust_sim.py; attacks in attackers.py and attackers_r2.py, written blind by separate red teams)', rule: 'G1: amplification (farm share of Bits ÷ farm share of verified play-hours) ≤ 1.0, fixed before any attack was written.', head: ['Reward rule', 'Runs passing', 'Worst amplification', 'Verdict'], rows: [['A reward per verified invite (first design)', '1 of 36 non-naive', '38×', 'reject'], ['Milestones paying more per hour at higher levels', '14 of 45 (round 2)', '2.4×', 'reject'], ['One flat value per hour, inviter +5% (adopted)', '57 of 84', '1.08×', 'reject']]},
+      {kind: 'text', title: 'Why the adopted rule is still marked as failing', body: 'The gate is ≤ 1.0 and the adopted rule reaches 1.08. The remaining few percent are honest players who never reach the first milestone: their hours count against the honest side and are never paid, while a farm always qualifies. The margin is small and structural; it is reported, not hidden. Paid human click farms reach about 1.0, which is the floor for any system, and is why payouts need Gameladder’s approval.'}]},
+  gen_households: {title: 'Families sharing a computer are not frozen', status: 'measured',
+    statement: 'Up to 3 accounts on one device is normal; 4–6 goes to a person for review; only 7 or more is frozen automatically.',
+    ev: [{kind: 'sim', script: 'trust/ (trust_sim.py; attacks in attackers.py and attackers_r2.py, written blind by separate red teams)', rule: 'G2: ≤ 0.1% of honest players frozen; G3: ≤ 2% held for review.', head: ['R1 rule', 'Honest frozen', 'Honest held', 'Verdict'], rows: [['Freeze above 3 accounts per device (first design)', '0.32%', '—', 'reject'], ['Review 4–6, freeze at 7+ (adopted)', '0%', '0.61%', 'pass']]}]},
+  gen_sending: {title: 'A farm cannot move what it collects out during the event', status: 'measured',
+    statement: 'During the genesis event an account can send about 1% of the Bits it has earned each week, so no farm can move more than about 10% of its balance before the event ends.',
+    ev: [{kind: 'sim', script: 'trust/ (trust_sim.py; attacks in attackers.py and attackers_r2.py, written blind by separate red teams)', rule: 'G5: a farm can send ≤ 10% of its balance during the event.', head: ['Weekly sending limit', 'Worst farm', 'Verdict'], rows: [['10% of earned Bits per week', '48%', 'reject'], ['about 1% per week (adopted)', '9.6%', 'pass']]},
+      {kind: 'text', title: 'The cost', body: 'Honest players are limited the same way during the 30 days. They can still send small amounts, which is what the trust system learns from; higher limits come with trust after the event.'}]},
+  pii: {title: 'No personal data reaches the chain', status: 'reported',
+    statement: 'The chain holds opaque ids, balances, a tier number and pass/fail flags.',
+    ev: [{kind: 'doc', where: 'Gameladder design notes (not yet public)', body: 'A design rule. In v3 the tier number publicly marks minor accounts (tiers 1 and 2 are the minor tiers). Decided 2026-12-01 fixes this: trust tiers come from device signals, graph topology and play telemetry, not age, so age leaves the chain. Still open: legal review notes that pseudonymous ids and flags kept forever can be personal data under GDPR, the telemetry itself is personal data that must stay off the chain, and an automated schema check is missing.'}]},
+  local: {title: 'What lives on your device, and what does not', status: 'open',
+    statement: 'Community state is rebuilt on each person’s device from signed blocks; message bodies, accounts and the blocks themselves are hosted.',
+    ev: [{kind: 'text', title: 'For the terms of service', body: 'Spelled out in the terms outline (“Where your data lives”).'}]},
+
+  legal: {title: 'Questions only counsel can close', status: 'counsel',
+    statement: 'Whether the economy meets the law in each place it operates is a question for counsel, not mathematics. Real value is not switched on until counsel signs off.',
+    ev: [{kind: 'text', title: 'Tracked privately', body: 'The legal questions and counsel’s answers are kept with counsel. This page will link to any public opinion once one exists.'}]},
+
+  assume: {title: 'What the proofs assume', status: 'reported',
+    statement: 'Every chain theorem here is about a Lean model of the chain, under assumptions an auditor must accept or close.',
+    ev: [{kind: 'list', items: [
+      'Every preservation theorem starts from a valid state, and the file never shows one exists (no genesis example). Until a valid genesis state is exhibited, the assumption could be unsatisfiable.',
+      'The model has no signatures or authorisation: senders are numbers, and no operation changes tiers. Who may submit what is outside every theorem.',
+      'Friend proofs and guardian consent are yes/no inputs to the step, not checked facts.',
+      'Weekly settlement takes its recipients and inputs as free arguments.',
+      'Compiling one file with --trust=0 re-checks that file’s proofs; imported modules are trusted as built.']}]},
+  leanrust: {title: 'How the Lean model is tied to the running code', status: 'reported',
+    statement: 'Today, loosely: the chain runs Rust, the proofs are about a Lean model, and the two are linked by comments and one shared test vector.',
+    ev: [{kind: 'list', items: [
+      'Rust uses saturating arithmetic in 38 places; Lean’s natural numbers never saturate, so an overflow path in Rust has no Lean counterpart.',
+      'Gift caps and friend-age rules exist only in Rust.',
+      'The design says lab mode skips the redemption switch; the model never reads lab mode.',
+      'Proposed: run the same random operation traces through the Lean step function (it is computable) and the Rust ledger, and require identical results in CI.']}]},
+  findings: {title: 'Corrections made after independent review', status: 'reported',
+    statement: 'An outside review (2026-12-01) found this page claiming more than its evidence; these were corrected.',
+    ev: [{kind: 'list', items: [
+      'Seven claims were reworded to match what their theorems state (rate bounds, friend and guardian flags, entry fee only, requests only, the arithmetic lemmas).',
+      'Parent statuses are now computed from their weakest support; “Access” and “Reserve” had been marked stronger than their parts.',
+      'The 14-day hold was restated as a redemption escrow, as in the design and the model.',
+      'Checks now mutate rounding, off-by-one and debit bugs instead of deleting the rule.',
+      'The design documents still say the proofs use only [propext, Quot.sound]; four key theorems also use Classical.choice.',
+      'The supply simulation was rebuilt with gates and bad designs fixed before the runs, over 20 years and a range of trading volumes.']}]},
+  opensource: {title: 'What we publish so anyone can check', status: 'needs',
+    statement: 'The reproducible parts of this page, and where they live.',
+    ev: [{kind: 'table', head: ['What', 'Where', 'State'], rows: [
+      ['Lean proofs of the chain model, with a from-source check', 'proofs/ and proofs/verify.sh', 'published'],
+      ['Supply simulation', 'economy/cap_sim2.py', 'published'],
+      ['Trust rules, trust simulation and both red-team rounds', 'trust/', 'published'],
+      ['Economy simulator running the chain’s own code', 'in the chain repository', 'not yet public'],
+      ['Lean ↔ Rust trace comparison', 'not yet written', 'open'],
+      ['Weekly payout bundles + recompute tool', 'planned for gameladder.io', 'designed'],
+      ['This page and its checks', 'site/index.html', 'runs on load']]}]}
+};
+
+/* status strength, weakest first; a parent takes the weakest status among what it rests on */
+var RANK = ['conflict', 'open', 'counsel', 'needs', 'reported', 'measured', 'checked', 'proven'];
+function statusOf(id, seen) {
+  var n = N[id]; if (!PARENTS[id]) return n.status;
+  seen = seen || {}; if (seen[id]) return 'open'; seen[id] = 1;
+  var worst = 'proven';
+  n.rests.forEach(function (k) { var s = statusOf(k, seen); if (RANK.indexOf(s) < RANK.indexOf(worst)) worst = s; });
+  return worst;
+}
+Object.keys(PARENTS).forEach(function (k) { N[k].status = statusOf(k); });
+
+/* ---------- rendering ---------- */
+function el(tag, attrs, kids) { var e = document.createElement(tag); if (attrs) for (var k in attrs) { if (k === 'text') e.textContent = attrs[k]; else if (k === 'cls') e.className = attrs[k]; else e.setAttribute(k, attrs[k]); } (kids || []).forEach(function (c) { if (c) e.appendChild(typeof c === 'string' ? document.createTextNode(c) : c); }); return e; }
+function pill(st, n) { var p = el('span', {cls: 'pill s-' + st}, [STATUS[st].label]); if (n != null) p.appendChild(el('span', {cls: 'n', text: String(n)})); return p; }
+function dot(st) { return el('span', {cls: 'dot s-' + st + ((st === 'needs' || st === 'open') ? ' dash' : ''), 'aria-hidden': 'true'}); }
+
+var results = {};
+function runCheck(id) { var t0 = performance.now(); var r; try { r = CHECKS[id](); } catch (e) { r = {pass: false, detail: 'error: ' + e.message}; } r.ms = Math.round(performance.now() - t0); results[id] = r; return r; }
+
+function evidence(ev) {
+  var box = el('div', {cls: 'ev'});
+  if (ev.kind === 'lean') {
+    box.appendChild(el('div', {cls: 'ev-k'}, [el('h3', {text: 'Lean 4 theorems'})]));
+    var dl = el('dl', {cls: 'kv'});
+    dl.appendChild(el('dt', {text: 'Lean says'})); dl.appendChild(el('dd', {text: ev.says}));
+    dl.appendChild(el('dt', {text: 'Theorems'})); dl.appendChild(el('dd', {}, [el('code', {text: ev.thms.join(', ')})]));
+    dl.appendChild(el('dt', {text: 'File'})); dl.appendChild(el('dd', {}, [el('code', {text: V3})]));
+    dl.appendChild(el('dt', {text: 'Axioms'})); dl.appendChild(el('dd', {}, [el('code', {text: ev.axioms})]));
+    dl.appendChild(el('dt', {text: 'Verified'})); dl.appendChild(el('dd', {text: LEAN_RUN}));
+    dl.appendChild(el('dt', {text: 'Reproduce'})); dl.appendChild(el('dd', {}, [el('code', {text: 'proofs/verify.sh  (builds every proof from source, then prints the axioms)'})]));
+    box.appendChild(dl);
+  } else if (ev.kind === 'check') {
+    var r = results[ev.id] || runCheck(ev.id);
+    box.appendChild(el('div', {cls: 'ev-k'}, [pill('checked'), el('h3', {text: 'Runs in this page'})]));
+    var res = el('div', {cls: 'result ' + (r.pass ? 'pass' : 'fail')}, [r.pass ? '✓ pass' : '✗ fail', el('span', {text: '· ' + r.ms + ' ms'})]);
+    box.appendChild(res);
+    box.appendChild(el('p', {text: r.detail}));
+    if (ev.note) box.appendChild(el('p', {cls: 'note', text: ev.note}));
+    var btn = el('button', {type: 'button', text: 'Run again'});
+    btn.addEventListener('click', function () { delete results[ev.id]; render(); });
+    var src = el('details', {}, [el('summary', {text: 'Show the check’s code'}), el('pre', {text: BASE[ev.id].toString()})]);
+    box.appendChild(el('div', {cls: 'ev-k'}, [btn])); box.appendChild(src);
+  } else if (ev.kind === 'sim') {
+    box.appendChild(el('div', {cls: 'ev-k'}, [pill('measured'), el('h3', {text: 'Simulation'})]));
+    var dl2 = el('dl', {cls: 'kv'});
+    dl2.appendChild(el('dt', {text: 'Pass rule'})); dl2.appendChild(el('dd', {text: ev.rule}));
+    dl2.appendChild(el('dt', {text: 'Script'})); dl2.appendChild(el('dd', {}, [el('code', {text: ev.script})]));
+    box.appendChild(dl2);
+    box.appendChild(table(ev.head || ['Case', 'Result', '', 'Verdict'], ev.rows));
+  } else if (ev.kind === 'doc') {
+    box.appendChild(el('div', {cls: 'ev-k'}, [pill('reported'), el('h3', {text: 'From a design document'})]));
+    box.appendChild(el('p', {cls: 'mono', text: ev.where}));
+    box.appendChild(el('p', {text: ev.body}));
+  } else if (ev.kind === 'list') {
+    var ul = el('ul', {style: 'margin:0; padding-left:20px; display:flex; flex-direction:column; gap:6px'});
+    ev.items.forEach(function (t) { ul.appendChild(el('li', {text: t})); });
+    box.appendChild(ul);
+  } else if (ev.kind === 'table') {
+    box.appendChild(table(ev.head, ev.rows));
+  } else {
+    box.appendChild(el('h3', {text: ev.title}));
+    box.appendChild(el('p', {cls: 'note', text: ev.body}));
+  }
+  return box;
+}
+function table(head, rows) {
+  var t = el('table'), tr = el('tr');
+  head.forEach(function (h) { tr.appendChild(el('th', {text: h})); }); t.appendChild(el('thead', {}, [tr]));
+  var tb = el('tbody');
+  rows.forEach(function (r) { var row = el('tr'); r.forEach(function (c) { var td = el('td', {text: c}); if (c === 'pass') td.className = 's-proven'; if (c === 'reject') td.className = 's-conflict'; row.appendChild(td); }); tb.appendChild(row); });
+  t.appendChild(tb); return el('div', {cls: 'tablewrap'}, [t]);
+}
+
+function current() { var h = (location.hash || '').slice(1); return N[h] ? h : 'root'; }
+
+function render() {
+  var id = current(), n = N[id];
+  // nav
+  var nav = document.getElementById('nav'); nav.textContent = '';
+  GROUPS.forEach(function (g) {
+    var grp = el('div', {cls: 'group'}, [el('div', {cls: 'gt', text: g.title})]);
+    g.ids.forEach(function (k) { var a = el('a', {href: '#' + k}, [dot(N[k].status), el('span', {text: N[k].title})]); if (k === id) a.setAttribute('aria-current', 'true'); grp.appendChild(a); });
+    nav.appendChild(grp);
+  });
+  // main
+  var main = document.getElementById('main'); main.textContent = '';
+  var card = el('article', {cls: 'card'});
+  card.appendChild(el('div', {cls: 'head'}, [el('h2', {text: n.title}), pill(n.status)]));
+  card.appendChild(el('p', {cls: 'statement', text: n.statement}));
+  card.appendChild(el('p', {cls: 'note', text: STATUS[n.status].blurb}));
+  if (n.rests && n.rests.length) {
+    var rw = el('div', {cls: 'rests'}, [el('span', {cls: 'eyebrow', text: 'Rests on'})]);
+    n.rests.forEach(function (k) { rw.appendChild(el('a', {href: '#' + k}, [dot(N[k].status), N[k].title])); });
+    card.appendChild(rw);
+  }
+  (n.ev || []).forEach(function (e) { card.appendChild(evidence(e)); });
+  var parents = Object.keys(N).filter(function (k) { return (N[k].rests || []).indexOf(id) >= 0; });
+  if (parents.length) {
+    var pw = el('div', {cls: 'rests'}, [el('span', {cls: 'eyebrow', text: 'Supports'})]);
+    parents.forEach(function (k) { pw.appendChild(el('a', {href: '#' + k}, [dot(N[k].status), N[k].title])); });
+    card.appendChild(pw);
+  }
+  main.appendChild(card);
+}
+
+function summary() {
+  Object.keys(CHECKS).forEach(function (k) { if (!results[k]) runCheck(k); });
+  var leaves = Object.keys(N).filter(function (k) { return !PARENTS[k] && !META[k]; });
+  var counts = {}; leaves.forEach(function (k) { counts[N[k].status] = (counts[N[k].status] || 0) + 1; });
+  var real = Object.keys(CHECKS).filter(function (k) { return !PLACEHOLDER[k]; });
+  var passed = real.filter(function (k) { return results[k].pass; }).length;
+  var s = document.getElementById('summary');
+  var tiles = [
+    [String(counts.proven || 0) + ' / ' + leaves.length, 'claims proven in Lean (about the v3 model)'],
+    [passed + ' / ' + real.length, 'checks passing, each catching a mutated rule'],
+    [String((counts.needs || 0) + (counts.conflict || 0) + (counts.open || 0)), 'claims needing a new proof or a design'],
+    [String(Object.keys(N).filter(function (k) { return N[k].status === 'counsel'; }).length), 'claims resting on counsel']];
+  tiles.forEach(function (t) { s.appendChild(el('div', {cls: 'tile'}, [el('span', {cls: 'big', text: t[0]}), el('span', {cls: 'lab', text: t[1]})])); });
+  var lg = document.getElementById('legend');
+  Object.keys(STATUS).forEach(function (st) { var p = pill(st); p.title = STATUS[st].blurb; lg.appendChild(p); });
+}
+
+summary(); render();
+window.addEventListener('hashchange', function () { render(); window.scrollTo({top: 0}); });
+</script>
+
+</body>
+</html>

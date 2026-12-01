@@ -1,0 +1,4 @@
+honest-only 0.0061
+FLAT invite_share 0.1 | pass 57 of 84 | worst [(1.12, 'click_farm', 'invite_chain'), (1.104, 'click_farm', 'seed_rooted_cells'), (1.02, 'small_bot_farm', 'strict_disjoint_cells'), (1.02, 'small_bot_farm', 'conductance_edge')]
+FLAT invite_share 0.05 | pass 57 of 84 | worst [(1.084, 'click_farm', 'invite_chain'), (1.075, 'click_farm', 'seed_rooted_cells'), (1.033, 'small_bot_farm', 'strict_disjoint_cells'), (1.033, 'small_bot_farm', 'conductance_edge')]
+FLAT invite_share 0.0 | pass 57 of 84 | worst [(1.046, 'small_bot_farm', 'strict_disjoint_cells'), (1.046, 'small_bot_farm', 'conductance_edge'), (1.046, 'small_bot_farm', 'early_bird'), (1.046, 'small_bot_farm', 'click_farm_contacts')]

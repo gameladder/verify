@@ -13,31 +13,34 @@ this folder test them against fake-account farms; the results are in `RESULTS.md
 Trust comes from how an account plays, which devices it uses, and how it connects to other players. **It
 never comes from age.** The chain records a trust tier, never an age or any personal data.
 
-## Genesis: Bits for play milestones
+## Genesis: Bits for verified play
 
 The genesis event lasts 30 days and is open to anyone 13 or over; no purchase is required.
 
-An account earns Bits when its verified play reaches each milestone. Later hours pay more than early ones:
+- **Every verified hour earns the same.** One flat value per hour for the whole event; joining early or late does not
+  change it.
+- **Handed out at milestones:** Bits build up as you play and are handed out when you reach 2, 5, 10, 20, 40 and 80 hours,
+  with a final settlement of any remaining hours at the close.
+- **Verified play** is time with real input in a game. One person counts in one place at a time, and winning runs are
+  replayed on our servers.
+- **The first milestone** also needs play on 3 different days, and playing with someone outside the inviter's own group
+  of accounts.
+- **Inviters** earn 5% of their direct invitees' verified hours, only if the inviter is a verified player too. Invites never
+  pay along a chain.
+- **The total is 20T Bits.** If verified hours would pay out more, every hour is scaled down equally at the close. Bits not
+  paid out are never created.
 
-| Verified play | 2 h | 5 h | 10 h | 20 h | 40 h | 80 h |
-| --- | --- | --- | --- | --- | --- | --- |
-| Units on reaching it | 0.5 | 1.5 | 4 | 10 | 25 | 60 |
-
-- **Verified play** is time with real input in a game. One person counts in one place at a time, and winning runs
-  are replayed on our servers.
-- **The first milestone** also needs play on 3 different days, and playing with someone outside the inviter's own
-  group of accounts.
-- **Inviters** earn 10% of each milestone their direct invitees reach. The share steps down as one person brings in
-  more players, and the inviter must be a verified player too. Invites never pay along a chain.
-- **One flat value per unit.** If the total would pass 20T Bits, everything is scaled down equally at the close.
-  Bits not paid out are never created.
+Why this rule: `RESULTS.md` tests three reward rules against 28 attack strategies written independently over two rounds.
+- A reward per invite let fake-account farms take 3 to 38 times their fair share.
+- Milestones that paid more per hour at higher levels were beaten by farms rushing to the top.
+- A flat value per hour held every attack to within about 10% of an honest player's rate.
 
 ## Trust tiers
 
 | Tier | Reached by | Can send Bits |
 | --- | --- | --- |
 | New | joining | no (can spend) |
-| Player | the first milestone | to mutual friends, within a weekly limit that grows with play |
+| Player | the first milestone | to mutual friends; during the genesis event about 1% of earned Bits a week |
 | Trusted | sustained play over 30+ days with many different players, no open flags | to anyone, within a higher limit |
 | Payout-approved | Gameladder's approval | payouts open (developers) |
 
@@ -69,8 +72,10 @@ Every frozen account is listed with:
 Private signals (device and telemetry data) are never published, only their hash, so they can be checked later
 without being exposed. Evidence hashes are anchored on the Gameladder chain.
 
+
+
 ## What is deliberately not public
 
-The exact detection thresholds and the investigation playbook. Publishing them would teach farms what to avoid.
-The values used in the simulations are committed by hash in `private_params.sha256`, so anyone can check later that
-results were not produced with different numbers.
+The live detection thresholds and the investigation playbook; publishing them would teach farms what to avoid. The values
+in `trust_sim.py` are modelling assumptions for the simulation, not the live thresholds. The live thresholds will be
+committed by hash before the genesis event, so anyone can check afterwards that they were not changed.
