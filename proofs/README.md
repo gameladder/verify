@@ -182,6 +182,71 @@ signup grants). It remains an abstract mathematical model over Lean `Nat`,
 `Bool`, and finite lists, not a verified compiler proof of Rust machine code,
 SHA-256 hashing, or Ed25519 cryptography.
 
+`BitblockProof.BitsEconomyV3Refinement` formalizes the `BITS-ECONOMY-3` +
+`BITS-SAFETY-3` capped weekly economy and value-safety state machine
+corresponding to `crates/research/src/bits_economy_3.rs` (`BitsV3Cfg`,
+`BitsV3State`, `BitsV3Op`, `applyBitsV3Step`, `applyBitsV3Block`,
+`computeDynamicLambdaV3`, `updateEmaInflowV3`, `updateEmaNFastV3`,
+`updateEmaNSlowV3`). Checked under `lake env lean --trust=0` with zero `sorry`,
+zero custom axioms, and zero `Classical.choice` across all 43 theorems (verified
+mechanically via `#print axioms`):
+- **No axioms (`[]`, 17 theorems):** `weeklyScheduleD_unique`,
+  `weeklyScheduleD_monotone`, `clampNat_bounds`,
+  `dynamicLambdaV3_kRes500_anti_wash_vector`, `defaultTestnet2GenesisState_valid`,
+  `defaultNonLabGenesisState_valid`, `applyBitsV3Step_rollback_on_reject`,
+  `applyBitsV3Step_freshMintedF_monotone`, `settleWeekV3_lambda_derived_from_state`,
+  `skillPrizeV3_forbids_paid_entry`, `testnet_forbids_redemption`,
+  `lab_forbids_redemption`, `testnet_forbids_redemption_settlement`,
+  `lab_forbids_redemption_settlement`, `settleRedemption_forbids_early_settlement`,
+  `unverified_stranger_transfer_blocked`, `unclamped_lambda_exceeds_reserve`.
+- **`[propext]` only (6 theorems):** `dynamicLambdaV3_in_bounds`,
+  `dynamicLambdaV3_slew_bounded`, `keylessReserveV3_non_settlement_never_decreases`,
+  `requestRedemption_records_holdUntilHeight`,
+  `redemption_holdback_enforced_from_request`, `minor_redemption_requires_guardian`.
+- **`[propext, Quot.sound]` (20 theorems):** `ceilBpsV3_pos_of_pos`,
+  `floorBpsV3_le_self`, `transferTaxV3_pos_and_lt_gross`,
+  `purchaseSplitV3_exact_conservation`, `secondaryTradeV3_exact_conservation`,
+  `cloneLinearSum_mul_le`, `cloneSplit_sum_le_pool`, `clampInt_bounds`,
+  `dynamicLambdaV3_budget_le_reserve`, `balCreditList_noDup`,
+  `balCreditList_totalSupply`, `applyBitsV3Step_preserves_valid`,
+  `applyBitsV3Block_preserves_valid`, `keylessReserveV3_settleWeek_draw_bounded`,
+  `applyBitsV3Block_freshMintedF_le_cap`, `settleWeekV3_postCap_zero_fresh`,
+  `settleWeekV3_rejects_minting_past_cap`,
+  `mutatedBurnSettleRedemption_violates_conservation`,
+  `burning_redemption_breaks_conservation`, `minting_past_cap_breaks_cap`.
+
+It proves non-vacuity via concrete genesis
+witnesses (`defaultTestnet2GenesisState_valid` and
+`defaultNonLabGenesisState_valid`), exact zero-burn conservation and hard
+cumulative cap preservation (`applyBitsV3Step_preserves_valid`,
+`applyBitsV3Block_preserves_valid`, `applyBitsV3Step_freshMintedF_monotone`,
+`applyBitsV3Block_freshMintedF_le_cap`, `settleWeekV3_postCap_zero_fresh`),
+atomic rejection rollback (`applyBitsV3Step_rollback_on_reject`), L4 key-less
+reserve purity (`keylessReserveV3_non_settlement_never_decreases`,
+`keylessReserveV3_settleWeek_draw_bounded`), state-derived integer EMA and
+dynamic `lambda_w` bounds/slew limits (`settleWeekV3_lambda_derived_from_state`,
+`dynamicLambdaV3_in_bounds`, `dynamicLambdaV3_slew_bounded`,
+`dynamicLambdaV3_budget_le_reserve`, `dynamicLambdaV3_kRes500_anti_wash_vector`),
+exact integer `q`-th root issuance uniqueness/monotonicity and linear
+clone-proof splitting (`weeklyScheduleD_unique`, `weeklyScheduleD_monotone`,
+`cloneSplit_sum_le_pool`), fail-closed value-safety and 14-day redemption
+holdback laws (`skillPrizeV3_forbids_paid_entry`, `testnet_forbids_redemption`,
+`lab_forbids_redemption`, `testnet_forbids_redemption_settlement`,
+`lab_forbids_redemption_settlement`, `requestRedemption_records_holdUntilHeight`,
+`settleRedemption_forbids_early_settlement`,
+`redemption_holdback_enforced_from_request`,
+`minor_redemption_requires_guardian`, `unverified_stranger_transfer_blocked`),
+step-function negative controls (`settleWeekV3_rejects_minting_past_cap`,
+`mutatedBurnSettleRedemption_violates_conservation`), and standalone arithmetic
+boundary facts (`burning_redemption_breaks_conservation`,
+`minting_past_cap_breaks_cap`, `unclamped_lambda_exceeds_reserve`). It remains
+an abstract mathematical model over unbounded Lean `Nat`/`Int` and finite lists
+(see its module header for the complete list of model-vs-implementation gaps:
+caller-supplied attestation booleans, Rust-only gift caps and broker inbound
+choke, Rust `is_system_actor` signer refusal, abstract oracle `totalActiveMilli`
+/ `dW` / `payouts` inputs, fixed-width `u128`/`u64` saturating arithmetic, and
+pre-v3.1 Rust `validate()`/`settle_redemption()` guard parity).
+
 `LadderLangQuotedByteParity.lean` is deliberately outside the standalone
 Bitblock target. Run it from the separately pinned LadderLang checkout at commit
 `59042265167b8f40700a891d890fde8015bcade9`; it asks LadderLang's own

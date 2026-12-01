@@ -17,7 +17,7 @@ def rep(a, b, count=1):
 
 
 rep("var V3 = 'bitblock/proof/BitblockProof/BitsEconomyV3Refinement.lean';",
-    "var V3 = 'proofs/BitblockProof/BitsEconomyV3Refinement.lean (mirrored from the chain repository at ff41079)';")
+    "var V3 = 'proofs/BitblockProof/BitsEconomyV3Refinement.lean (mirrored from the chain repository at 86f15d5)';")
 rep("""dl.appendChild(el('dd', {}, [el('code', {text: 'cd bitblock/proof && lake env lean --trust=0 BitblockProof/BitsEconomyV3Refinement.lean'})]));""",
     """dl.appendChild(el('dd', {}, [el('code', {text: 'proofs/verify.sh  (builds every proof from source, then prints the axioms)'})]));""")
 rep("var SIM2 = 'cap_sim2.py (monthly, 20 years; gates G1–G4 and bad designs B1–B4 written into the file before the runs). Lives in a scratch folder today; it moves into the bitblock repo before anyone outside can rerun it.';",
