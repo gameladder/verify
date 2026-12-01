@@ -1,0 +1,174 @@
+{
+ "good": {
+  "as designed": {
+   "pass": true,
+   "G1": true,
+   "G2": true,
+   "G3": true,
+   "G4": true,
+   "reserve_min": 19.6,
+   "reserve_max": 19.9,
+   "max_year_growth_after_cap": 0.0,
+   "min_year_growth_after_cap": 0.0,
+   "supply_end_T": 29.99,
+   "cap_end_T": 30.0,
+   "max_12mo_mint_T": 0.98
+  },
+  "fees x2 from year 3": {
+   "pass": true,
+   "G1": true,
+   "G2": true,
+   "G3": true,
+   "G4": true,
+   "reserve_min": 19.5,
+   "reserve_max": 19.8,
+   "max_year_growth_after_cap": 0.0,
+   "min_year_growth_after_cap": 0.0,
+   "supply_end_T": 29.98,
+   "cap_end_T": 30.0,
+   "max_12mo_mint_T": 1.12
+  },
+  "half of every fee burned": {
+   "pass": true,
+   "G1": true,
+   "G2": true,
+   "G3": true,
+   "G4": true,
+   "reserve_min": 19.7,
+   "reserve_max": 19.9,
+   "max_year_growth_after_cap": 0.0,
+   "min_year_growth_after_cap": 0.0,
+   "supply_end_T": 29.98,
+   "cap_end_T": 30.0,
+   "max_12mo_mint_T": 1.12
+  },
+  "giveaway 1.5%/yr from the reserve, from year 5": {
+   "pass": true,
+   "G1": true,
+   "G2": true,
+   "G3": true,
+   "G4": true,
+   "reserve_min": 18.4,
+   "reserve_max": 19.7,
+   "max_year_growth_after_cap": -0.0,
+   "min_year_growth_after_cap": -0.0,
+   "supply_end_T": 29.99,
+   "cap_end_T": 30.0,
+   "max_12mo_mint_T": 0.98
+  },
+  "SUPERSEDED burn-based supporter gifts 0.2%/yr": {
+   "pass": true,
+   "G1": true,
+   "G2": true,
+   "G3": true,
+   "G4": true,
+   "reserve_min": 19.6,
+   "reserve_max": 19.9,
+   "max_year_growth_after_cap": -0.08,
+   "min_year_growth_after_cap": -0.08,
+   "supply_end_T": 29.52,
+   "cap_end_T": 29.53,
+   "max_12mo_mint_T": 0.98
+  },
+  "SUPERSEDED burn-based supporter gifts 1%/yr": {
+   "pass": true,
+   "G1": true,
+   "G2": true,
+   "G3": true,
+   "G4": true,
+   "reserve_min": 19.7,
+   "reserve_max": 19.9,
+   "max_year_growth_after_cap": -0.4,
+   "min_year_growth_after_cap": -0.4,
+   "supply_end_T": 27.74,
+   "cap_end_T": 27.75,
+   "max_12mo_mint_T": 0.97
+  },
+  "SUPERSEDED burn-based supporter gifts 3%/yr": {
+   "pass": true,
+   "G1": true,
+   "G2": true,
+   "G3": true,
+   "G4": true,
+   "reserve_min": 19.7,
+   "reserve_max": 20.0,
+   "max_year_growth_after_cap": -1.193,
+   "min_year_growth_after_cap": -1.195,
+   "supply_end_T": 23.73,
+   "cap_end_T": 23.74,
+   "max_12mo_mint_T": 0.97
+  }
+ },
+ "bad": {
+  "B1 all headroom in month 1": {
+   "pass": false,
+   "G1": true,
+   "G2": true,
+   "G3": true,
+   "G4": false,
+   "reserve_min": 18.3,
+   "reserve_max": 19.9,
+   "max_year_growth_after_cap": 0.0,
+   "min_year_growth_after_cap": 0.0,
+   "supply_end_T": 29.99,
+   "cap_end_T": 30.0,
+   "max_12mo_mint_T": 5.14
+  },
+  "B2 extra 1%/yr mint past the cap": {
+   "pass": false,
+   "G1": false,
+   "G2": false,
+   "G3": true,
+   "G4": false,
+   "reserve_min": 19.6,
+   "reserve_max": 19.8,
+   "max_year_growth_after_cap": 1.004,
+   "min_year_growth_after_cap": 1.004,
+   "supply_end_T": 34.83,
+   "cap_end_T": 30.0,
+   "max_12mo_mint_T": 1.27
+  },
+  "B3 3%/yr giveaway from year 5": {
+   "pass": false,
+   "G1": true,
+   "G2": true,
+   "G3": false,
+   "G4": true,
+   "reserve_min": 0.0,
+   "reserve_max": 19.7,
+   "max_year_growth_after_cap": -0.0,
+   "min_year_growth_after_cap": -0.001,
+   "supply_end_T": 29.98,
+   "cap_end_T": 30.0,
+   "max_12mo_mint_T": 0.98
+  },
+  "B4 10% reserve drain in month 61": {
+   "pass": false,
+   "G1": true,
+   "G2": true,
+   "G3": false,
+   "G4": true,
+   "reserve_min": 9.6,
+   "reserve_max": 19.9,
+   "max_year_growth_after_cap": 0.001,
+   "min_year_growth_after_cap": 0.0,
+   "supply_end_T": 29.99,
+   "cap_end_T": 30.0,
+   "max_12mo_mint_T": 0.99
+  }
+ },
+ "volume": {
+  "0.05": {
+   "baseline_pass": true,
+   "max_giveaway_pct_per_year": 1.02
+  },
+  "0.1": {
+   "baseline_pass": true,
+   "max_giveaway_pct_per_year": 1.76
+  },
+  "0.2": {
+   "baseline_pass": true,
+   "max_giveaway_pct_per_year": 3.23
+  }
+ }
+}

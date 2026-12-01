@@ -8,8 +8,8 @@ Monthly steps, 20 years. Genesis 25T: 20T free, 5T reserve. CAP = 30T on outstan
                below were not changed.)
   trading fees fee x vol x free Bits per month; a share `burn` is burned, the rest goes to the reserve
   reserve      pays rewards: last month's fee inflow + gain x (gap to 20% of supply); never < 0
-  supporters   burn `donate` of free Bits a year; half lowers the cap for good, half is an events
-               budget minted back only when paid out (paid out the same month), never above the cap
+  supporters   SUPERSEDED: `donate` models an earlier design in which supporter gifts were burned (half
+               lowering the cap). Gifts now go to a separate account and do not change supply.
   giveaway     an outside drain on the reserve, `extra_pay` of supply a year from year 5
 
 PRE-REGISTERED GATES (written before any v2 run; a design passes only if all hold):
@@ -94,9 +94,12 @@ GOOD = {
     'as designed': {},
     'fees x2 from year 3': {'fee': lambda t: 0.04 if t >= 24 else 0.02},
     'half of every fee burned': {'burn': 0.5},
-    'supporters give 0.2%/yr': {'donate': 0.002},
-    'supporters give 1%/yr': {'donate': 0.01},
-    'supporters give 3%/yr': {'donate': 0.03},
+    'giveaway 1.5%/yr from the reserve, from year 5': {'extra_pay': lambda t: 0.015 / 12 if t >= 60 else 0.0},
+    # SUPERSEDED (2026-12-01): an earlier design burned supporter gifts. Gifts now go to a separate supporter
+    # account and do not change supply; these three runs are kept only as a record of that earlier design.
+    'SUPERSEDED burn-based supporter gifts 0.2%/yr': {'donate': 0.002},
+    'SUPERSEDED burn-based supporter gifts 1%/yr': {'donate': 0.01},
+    'SUPERSEDED burn-based supporter gifts 3%/yr': {'donate': 0.03},
 }
 BAD = {
     'B1 all headroom in month 1': {'schedule': lambda t, room, b: room},
