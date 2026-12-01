@@ -90,6 +90,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 <div class="wrap">
   <header style="display:flex; flex-direction:column; gap:10px">
     <p class="eyebrow">Gameladder · Bits · for external auditors</p>
+    <p class="lede"><b>This page has moved.</b> The public, maintained version is at verify.gameladder.io, built from github.com/gameladder/verify. This copy is a working draft.</p>
     <h1>Bits Audit Directory</h1>
     <p class="lede">Every claim we make about Bits, each traced down to what backs it: a Lean proof we compiled, a check that runs in this page, a simulation you can rerun, a figure we only read in a design doc, or a question that belongs to counsel. Each sentence says no more than its evidence; where today’s design has moved past what is proven, the page says so. Corrected after an independent review on 2026-12-01.</p>
     <div class="legend" id="legend"></div>
@@ -300,7 +301,7 @@ var N = {
   cashout: {title: 'Developer payouts: verified developers only, by contract, 10% to Gameladder', status: 'conflict',
     statement: 'After the genesis event, a verified developer with a signed developer agreement is paid in money through a licensed payout partner; Gameladder keeps 10% of the Bits. Players never cash out.',
     rests: ['hold', 'legal'],
-    ev: [{kind: 'text', title: 'Conflicts with the model', body: 'In the Lean model, settling a redemption sends 100% of the redeemed Bits to the reserve and any account can request one. Needed: redemption limited to developer accounts, the 10% split to a Gameladder account, and a genesis-phase switch that keeps payouts off during the event.'}]},
+    ev: [{kind: 'text', title: 'Conflicts with the model', body: 'In the Lean model, settling a redemption sends 100% of the redeemed Bits to the reserve and any account can request one. Needed: redemption limited to developer accounts, the 10% split to a Gameladder account, and a genesis-phase switch that keeps payouts off during the event. Decided 2026-12-01: payouts are funded only from money players have paid into the Bits store; when requests exceed it they wait in a public queue, paid in order, with a weekly anchored commitment to the queue.'}]},
   access: {title: 'Bits can’t be moved or cashed out in unsafe ways',
     statement: 'Strangers, minors and paid-entry contests are refused by the chain itself, and cash-out waits out a hold.',
     rests: ['stranger', 'minor', 'testnet', 'paidentry', 'hold', 'broker']},
