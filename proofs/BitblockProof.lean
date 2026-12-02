@@ -11,3 +11,4 @@ import BitblockProof.LaunchClosureRefinement
 import BitblockProof.SuccessorActivationRefinement
 import BitblockProof.BitsEconomyRefinement
 import BitblockProof.BitsEconomyV3Refinement
+import BitblockProof.BitsEconomyV31Refinement

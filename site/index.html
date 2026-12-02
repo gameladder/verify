@@ -105,7 +105,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
 <script>
 /* ---------- status vocabulary ---------- */
 var STATUS = {
-  proven:   {label: 'Proven (v3)', blurb: 'A Lean 4 theorem about the v3 chain model, compiled by us under --trust=0. The sentence says no more than the theorem.'},
+  proven:   {label: 'Proven (Lean)', blurb: 'A Lean 4 theorem about the chain model (v3.1 for today’s supply rules, v3 for the rest), compiled by us under --trust=0. The sentence says no more than the theorem.'},
   checked:  {label: 'Checked here', blurb: 'An executable check that runs in this page when it loads.'},
   measured: {label: 'Measured', blurb: 'A simulation result with a pass rule fixed before the run; the script reproduces it.'},
   reported: {label: 'Reported', blurb: 'Stated in a design document; we have not rerun or located the evidence ourselves.'},
@@ -114,8 +114,9 @@ var STATUS = {
   counsel:  {label: 'Counsel', blurb: 'The floor is a legal opinion, not mathematics.'},
   open:     {label: 'Open', blurb: 'Not designed yet.'}
 };
-var LEAN_RUN = 'Built 2026-12-01 with proofs/verify.sh: clean lake build, lake env lean --trust=0, Lean 4.33.0, exit 0; no key theorem rests on sorryAx or Classical.choice. Mirrored from bitblock commit 86f15d5 (2026-12-01).';
-var V3 = 'proofs/BitblockProof/BitsEconomyV3Refinement.lean (mirrored from the chain repository at 86f15d5)';
+var LEAN_RUN = 'Built 2026-12-01 with proofs/verify.sh: clean lake build, lake env lean --trust=0, Lean 4.33.0, exit 0; no key theorem rests on sorryAx or Classical.choice. Mirrored from bitblock commit 5193ca5 (2026-12-01).';
+var V3 = 'proofs/BitblockProof/BitsEconomyV3Refinement.lean (mirrored from the chain repository at 5193ca5)';
+var V31 = 'proofs/BitblockProof/BitsEconomyV31Refinement.lean (v3.1, today’s supply rules; mirrored from the chain repository at 5193ca5)';
 
 /* ---------- seeded PRNG for checks ---------- */
 function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
@@ -126,21 +127,27 @@ function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 
    code (rounding direction, an off-by-one, a missed debit), not the deletion of the rule. */
 var BASE = {
   capNew: function (broken) {
-    // Outstanding supply never exceeds the cap: rewards are minted only into the room under the cap,
-    // and burned room can be minted again. The mutant mints a reward without the clamp.
-    var r = rng(7), S = 25000n, cap = 30000n, atCap = 0;
+    // Supply never exceeds the cap, and once it reaches the cap nothing more is minted: expansion is
+    // minted only into the room under the cap, and nothing is ever burned, so the room never reopens.
+    // The mutant mints an expansion without the clamp.
+    var r = rng(7), S = 25000n, cap = 30000n, atCap = 0, afterCap = 0n;
     for (var i = 0; i < 20000; i++) {
-      if (r() < 0.6) { var room = cap - S; var want = BigInt(Math.floor(r() * 40)); S += (broken && i % 997 === 0) ? want : (want < room ? want : room); }
-      else { var b = BigInt(Math.floor(r() * 30)); if (b > S) b = S; S -= b; }
+      if (r() < 0.6) {
+        var room = cap - S, want = BigInt(Math.floor(r() * 4)), m = (broken && i % 997 === 0) ? want : (want < room ? want : room);
+        if (S === cap) afterCap += m;
+        S += m;
+      }                                                    // otherwise a transfer or settlement: supply unchanged
       if (S === cap) atCap++;
       if (S > cap) return {pass: false, detail: 'step ' + i + ': supply ' + S + ' above cap ' + cap};
+      if (afterCap > 0n) return {pass: false, detail: 'step ' + i + ': ' + afterCap + ' minted after the cap'};
     }
-    return {pass: true, detail: '20,000 random reward mints and fee burns (' + atCap + ' steps exactly at the cap): supply never went above it.'};
+    return {pass: true, detail: '20,000 random expansion mints, transfers and settlements (' + atCap + ' steps exactly at the cap): supply never went above it, and nothing was minted once it got there.'};
   },
   consNew: function (broken) {
-    // Exact conservation with burns: balances + reserve = minted - burned, integers only.
-    var r = rng(23), n = 12, bal = [], reserve = 0n, minted = 0n, burned = 0n;
-    for (var k = 0; k < n; k++) { bal.push(1000n); minted += 1000n; }
+    // Exact conservation with no burns: balances + reserve = genesis + cumulative expansion, integers only.
+    // Expansion enters through the reserve, settlements pay from it, transfer tax refills it.
+    var r = rng(23), n = 12, bal = [], reserve = 500n, G0 = 500n, exp = 0n;
+    for (var k = 0; k < n; k++) { bal.push(1000n); G0 += 1000n; }
     for (var i = 0; i < 20000; i++) {
       var a = Math.floor(r() * n), c = Math.floor(r() * n), x = r();
       if (x < 0.6) {
@@ -149,12 +156,12 @@ var BASE = {
         bal[a] -= broken ? gross - 1n : gross;            // mutant: debits one Bit too few
         bal[c] += gross - tax; reserve += tax;
       }
-      else if (x < 0.8) { var m = BigInt(Math.floor(r() * 20)); bal[a] += m; minted += m; }
-      else { var bb = BigInt(Math.floor(r() * 20)); if (bal[a] < bb) bb = bal[a]; bal[a] -= bb; burned += bb; }
+      else if (x < 0.8) { var m = BigInt(Math.floor(r() * 20)); reserve += m; exp += m; }
+      else { var p = BigInt(Math.floor(r() * 20)); if (reserve < p) p = reserve; reserve -= p; bal[a] += p; }
       var sum = reserve; for (var j = 0; j < n; j++) sum += bal[j];
-      if (sum !== minted - burned) return {pass: false, detail: 'step ' + i + ': ledger ' + sum + ' vs minted−burned ' + (minted - burned)};
+      if (sum !== G0 + exp) return {pass: false, detail: 'step ' + i + ': ledger ' + sum + ' vs genesis + expansion ' + (G0 + exp)};
     }
-    return {pass: true, detail: '20,000 random transfers (tax rounded up), mints and burns: after every one, balances + reserve = minted − burned exactly.'};
+    return {pass: true, detail: '20,000 random transfers (tax rounded up), expansion mints into the reserve and settlements out of it: after every one, balances + reserve = genesis + expansion exactly.'};
   },
   taxCeil: function (broken) {
     // The tax equals ceil(gross x bps / 10,000) exactly, for every tax rate the config allows.
@@ -211,8 +218,8 @@ Object.keys(BASE).forEach(function (k) {
 /* ---------- the claim tree ---------- */
 var GROUPS = [
   {title: 'Root', ids: ['root']},
-  {title: 'Supply', ids: ['supply', 'cap_v3', 'cap_new', 'postcap', 'burns', 'supporter']},
-  {title: 'Conservation', ids: ['cons', 'cons_v3', 'cons_new', 'integer']},
+  {title: 'Supply', ids: ['supply', 'cap', 'postcap', 'noburn', 'supporter']},
+  {title: 'Conservation', ids: ['cons', 'cons_v31', 'integer']},
   {title: 'Reserve', ids: ['reserve', 'keyless', 'lambda', 'payouts', 'band', 'giveaway']},
   {title: 'Price & cash-out', ids: ['price', 'dev100', 'cashout']},
   {title: 'Access', ids: ['access', 'stranger', 'minor', 'testnet', 'paidentry', 'hold', 'broker']},
@@ -224,50 +231,43 @@ var GROUPS = [
 var PARENTS = {root: 1, supply: 1, cons: 1, reserve: 1, access: 1, genesis: 1};
 var META = {findings: 1, opensource: 1, legal: 1, assume: 1, leanrust: 1};
 
-function lean(thms, says, axioms) { return {kind: 'lean', thms: thms, says: says, axioms: axioms}; }
-var SIM2 = 'economy/cap_sim2.py (monthly, 20 years; gates G1–G4 and bad designs B1–B4 written into the file before the runs)';
+function lean(thms, says, axioms, file) { return {kind: 'lean', thms: thms, says: says, axioms: axioms, file: file || V3}; }
+function lean31(thms, says, axioms) { return lean(thms, says, axioms, V31); }
+var SIM2 = 'economy/cap_sim2.py v2.2 (monthly, 20 years, no burns; gates G1–G4 and bad designs B1–B4 written into the file before the first runs and unchanged since; rerun 2026-12-01 after burns were withdrawn)';
 
 var N = {
   root: {title: 'Bits can be trusted without trusting Gameladder',
     statement: 'Anyone can check that supply is capped, every Bit is accounted for, the reserve pays out only by rule, prices and cash-out follow published rules, unsafe transfers are refused, and no personal data reaches the chain.',
     rests: ['supply', 'cons', 'reserve', 'price', 'access', 'genesis', 'pii', 'legal'],
-    ev: [{kind: 'text', title: 'How to read this page', body: 'A claim is only as strong as its weakest support, and this page computes it that way: a parent’s status is the weakest status among the claims it rests on. The v3 chain rules are proven in Lean against a model of the chain; several of today’s decisions (burns, the 30T cap, 100% to developers, a daily price, a 10% cash-out fee) are newer than those proofs. Read “What the proofs assume” before relying on any green mark.'}]},
+    ev: [{kind: 'text', title: 'How to read this page', body: 'A claim is only as strong as its weakest support, and this page computes it that way: a parent’s status is the weakest status among the claims it rests on. The chain rules are proven in Lean against a model of the chain: today’s supply rules (25T genesis, a 30T cap, no burns, the supporter account) in v3.1, the rest in v3. Some decisions (100% to developers by contract, the 10% payout fee, payouts limited to verified developers) are newer than those proofs. Read “What the proofs assume” before relying on any green mark.'}]},
 
-  supply: {title: 'Supply never exceeds the cap and stops growing once it is reached',
-    statement: 'Genesis is 25T Bits. Play rewards mint up to a 30T cap over six years; after that a Bit can be minted only to replace one that was burned.',
-    rests: ['cap_v3', 'cap_new', 'postcap', 'burns', 'supporter']},
-  cap_v3: {title: 'v3: cumulative fresh minting never exceeds the configured cap', status: 'proven',
-    statement: 'In the v3 model, starting from a valid state, the total ever freshly minted stays at or below the configured cap after any block.',
-    ev: [lean(['applyBitsV3Block_freshMintedF_le_cap', 'applyBitsV3Step_freshMintedF_monotone'],
-      'Given ValidBitsV3State st: (applyBitsV3Block st ops).freshMintedF ≤ (applyBitsV3Block st ops).cfg.capBits. The companion lemma minting_past_cap_breaks_cap is plain arithmetic, ¬(cap + amt ≤ cap); it does not touch the chain model.',
-      '[propext, Quot.sound]')]},
-  cap_new: {title: 'Today’s rule: outstanding supply stays under the cap, and burned room can be re-minted', status: 'needs',
-    statement: 'Supply ≤ 30T after every step: play rewards are minted only into the room under the cap, and room freed by fee burns can be minted again.',
-    ev: [{kind: 'check', id: 'capNew'}, {kind: 'text', title: 'What a proof must cover', body: 'v3 caps cumulative minting; today’s rule caps outstanding supply and re-mints burned room. That is a different invariant with no Lean theorem yet.'}]},
-  postcap: {title: 'After the cap, mints only replace burns', status: 'conflict',
-    statement: 'Today’s design re-mints burned room after the cap, so supply holds at the cap.',
-    ev: [lean(['settleWeekV3_postCap_zero_fresh'], 'Given a valid state with freshMintedF = capBits, settling a week leaves freshMintedF = capBits: in v3 there is no fresh minting after the cap at all, burned or not.', '[propext, Quot.sound]'),
-      {kind: 'text', title: 'Why this is a conflict', body: 'The v3 theorem rules out exactly what the new design does (minting burned room back). The theorem must be replaced, not cited. The simulation below only confirms the model applies the rule; mints equal burns because the rule says so.'},
-      {kind: 'sim', script: SIM2, rule: 'G2: every year after the cap, supply growth ≤ +0.1% (shrinking allowed).', head: ['Case', 'Growth each year after the cap', 'Verdict'], rows: [['As designed', '0.000%', 'pass'], ['Mint past the cap (B2)', '+1.0%', 'reject']]}]},
-  burns: {title: 'Burns are allowed', status: 'conflict',
-    statement: 'Today’s design burns a quarter of every trading fee. v3 has no burn at all.',
-    ev: [lean(['burning_redemption_breaks_conservation'], 'Plain arithmetic: a burn of a positive amount breaks the v3 equation “balances + escrow + reserve = cumulative minted”. It shows v3 has no room for burns; it is not a theorem about the chain step.', '[propext, Quot.sound]'),
-      {kind: 'text', title: 'What has to change', body: 'The conservation law becomes “= minted − burned”, with new theorems for the step function. See Conservation with burns.'}]},
-  supporter: {title: 'Supporter gifts go to a public account; admins withdraw only what was given', status: 'needs',
-    statement: 'Supporters send Bits to a supporter account kept apart from the reserve. Admins can withdraw from it only up to the total supporters gave; every gift and withdrawal is on the chain. Gifts move Bits; they do not change supply.',
-    ev: [{kind: 'check', id: 'events'},
-      {kind: 'text', title: 'Not in the chain yet', body: 'Decided 2026-12-01: donations are tracked and admins can withdraw the surplus. Kept separate from the reserve so the reserve stays keyless. Proposed: two admins sign, a short delay, every withdrawal published. The chain needs the account, the withdrawal rule and a theorem that withdrawals never exceed gifts.'}]},
+  supply: {title: 'Supply never exceeds 30T and is frozen once it gets there',
+    statement: 'Genesis is 25T Bits (20T for the community, 5T in the reserve). Play-driven expansion adds at most 5T more, up to a 30T cap; after that supply is frozen at 30T for good. Nothing is ever burned.',
+    rests: ['cap', 'postcap', 'noburn', 'supporter']},
+  cap: {title: 'Supply stays at or below the 30T cap after any sequence of blocks', status: 'proven',
+    statement: 'In the v3.1 model, starting from a valid state, supply (genesis plus everything added by expansion) never goes above the configured cap, whatever blocks follow.',
+    ev: [lean31(['applyBitsV31Block_outstanding_le_cap', 'validStateV31_outstanding_le_cap'], 'Given ValidBitsV31State st: outstandingSupplyV31 (applyBitsV31Block st ops) ≤ st.cfg.capOutstandingBits, where outstandingSupplyV31 = G_0 + cumExpansionE. Valid starting states are exhibited for the default testnet and post-genesis configs (defaultTestnet2V31GenesisState_valid, defaultNonLabPostGenesisV31State_valid: 30T cap, 25T = 20T + 5T genesis), so the assumption is satisfiable.', '[propext, Quot.sound]'),
+      {kind: 'check', id: 'capNew'}]},
+  postcap: {title: 'Once the cap is reached, nothing more is minted', status: 'proven',
+    statement: 'In the v3.1 model, once expansion has used all 5T of headroom, settling a week adds nothing: supply stays exactly where it is. A settlement that would mint past the cap is rejected.',
+    ev: [lean31(['settleWeekV31_postCap_zero_mint', 'settleWeekV31_rejects_minting_past_cap'], 'If st.cumExpansionE = expansionHeadroomV31 st.cfg, the settled state has the same cumExpansionE and the same outstanding supply. The negative control shows a settlement that would exceed the headroom is refused, leaving the state unchanged.', '[propext] and none'),
+      {kind: 'sim', script: SIM2, rule: 'G2: every year after the cap, supply growth ≤ +0.1%.', head: ['Case', 'Growth each year after the cap', 'Verdict'], rows: [['As designed', '0.000%', 'pass'], ['Mint past the cap (B2)', '+1.0%', 'reject']]}]},
+  noburn: {title: 'Nothing is ever burned', status: 'proven',
+    statement: 'Decided 2026-12-01: no burns, ever. The v3.1 model has no burn operation, and its accounting identity (below) has no burned counter: every Bit that exists stays in a balance, a pool or the reserve.',
+    ev: [lean31(['applyBitsV31Step_preserves_valid'], 'Every operation of the v3.1 step function preserves balances + pools + reserve = G_0 + cumExpansionE, and validity requires cumExpansionE ≤ the 5T headroom. The identity has no burned term: after every step, every Bit is in a balance, a pool or the reserve, and the total is exactly genesis plus expansion. That expansion never decreases is not stated as its own theorem.', '[propext, Quot.sound]'),
+      {kind: 'text', title: 'What this replaces', body: 'Until 2026-12-01 the design burned a quarter of every trading fee and minted burned room back after the cap, which conflicted with the v3 proofs. That design is withdrawn; the chain removed the burn sinks and the replacement mint in bitblock dcd1a5e.'}]},
+  supporter: {title: 'Supporter gifts go to a public account; admins withdraw only what was given', status: 'proven',
+    statement: 'In the v3.1 model, supporter Bits sit in their own account, apart from the reserve. A withdrawal is refused if it would take out more than supporters have given in total, ever; it needs 2 of 3 admin approvals and a 72-hour public delay; and it never changes the reserve.',
+    ev: [lean31(['supporterWithdraw_forbids_over_withdrawal', 'applyBitsV31Block_supporter_bounded', 'supporterWithdraw_never_touches_reserve', 'supporterWithdraw_forbids_early_timelock', 'supporterWithdraw_forbids_insufficient_multisig'], 'Over-withdrawal, early execution and too few approvals each return (.rejectedPolicy, st); after any block, supporterTotalWithdrawn ≤ supporterTotalGiven; a withdrawal leaves reserveBits unchanged. The approval count is an input to the model: checking the admins’ signatures happens in the Rust code and is not proven.', '[propext, Quot.sound] and none'),
+      {kind: 'check', id: 'events'}]},
   cons: {title: 'No Bit appears or disappears except by a published rule',
-    statement: 'After every block, all balances, escrow and the reserve add up to everything minted minus everything burned, in whole numbers.',
-    rests: ['cons_v3', 'cons_new', 'integer']},
-  cons_v3: {title: 'v3: every step and block preserves the ledger invariant', status: 'proven',
-    statement: 'In the v3 model, starting from a valid state, every block leaves the state valid; validity includes exact supply accounting.',
-    ev: [lean(['applyBitsV3Block_preserves_valid', 'applyBitsV3Step_preserves_valid', 'balCreditList_totalSupply'], 'Given ValidBitsV3State st: ValidBitsV3State (applyBitsV3Block st ops). Valid genesis states are exhibited (defaultTestnet2GenesisState_valid, defaultNonLabGenesisState_valid), so the starting condition is satisfiable.', '[propext, Quot.sound]'),
-      lean(['purchaseSplitV3_exact_conservation', 'secondaryTradeV3_exact_conservation'], 'Arithmetic: floor(amount × bps) + (amount − floor(amount × bps)) = amount for any bps ≤ 100%. Holds for any split, including 100% to the developer.', '[propext, Quot.sound]')]},
-  cons_new: {title: 'Conservation with burns', status: 'needs',
-    statement: 'Balances + reserve = minted − burned, exactly, after every transfer, mint and burn.',
-    rests: ['burns'],
-    ev: [{kind: 'check', id: 'consNew'}]},
+    statement: 'After every block, all balances, pools and the reserve add up to the 25T genesis plus everything added by expansion, in whole numbers.',
+    rests: ['cons_v31', 'integer']},
+  cons_v31: {title: 'Every step and block preserves exact accounting', status: 'proven',
+    statement: 'In the v3.1 model, starting from a valid state, every step and every block leaves balances + pools + reserve = genesis + cumulative expansion, exactly.',
+    ev: [lean31(['applyBitsV31Block_preserves_valid', 'applyBitsV31Step_preserves_valid', 'applyBitsV31Step_rollback_on_reject'], 'Given ValidBitsV31State st: ValidBitsV31State (applyBitsV31Block st ops). Validity includes balTotalSupply + genesis-event pool + supporter + platform-fee + payout escrow + prize escrow + reserve = G_0 + cumExpansionE. A rejected operation returns the state unchanged.', '[propext, Quot.sound] and none'),
+      lean(['purchaseSplitV3_exact_conservation'], 'Arithmetic: floor(amount × bps) + (amount − floor(amount × bps)) = amount for any bps ≤ 100%. Holds for any split, including 100% to the developer.', '[propext, Quot.sound]'),
+      {kind: 'check', id: 'consNew'}]},
   integer: {title: 'The transfer tax rounds up and never eats the whole transfer', status: 'proven',
     statement: 'For any transfer of at least 2 Bits and any tax rate from 0.01% to 50%, the tax is at least 1 and less than the transfer.',
     ev: [lean(['transferTaxV3_pos_and_lt_gross', 'ceilBpsV3_pos_of_pos', 'floorBpsV3_le_self'], 'For 2 ≤ gross and 1 ≤ taxBps ≤ 5000: 1 ≤ ceilBpsV3 gross taxBps < gross. Lean’s natural numbers say nothing about floating point in the code; a search found no f32/f64 in bits_economy_3.rs, but other crates were not checked.', '[propext, Quot.sound]'), {kind: 'check', id: 'taxCeil'}]},
@@ -275,9 +275,10 @@ var N = {
   reserve: {title: 'The reserve is keyless, pays out by rule, and stays near 20%',
     statement: 'Nobody holds a key to the reserve; the weekly payout amount is bounded by formula; under the supply rules the reserve stays within 15–25% of supply.',
     rests: ['keyless', 'lambda', 'payouts', 'band', 'giveaway']},
-  keyless: {title: 'No one can sign for the reserve', status: 'reported',
-    statement: 'The reserve account has no signing key; the chain refuses any transaction it would have to authorise.',
-    ev: [{kind: 'doc', where: 'Chain design notes (not yet public), law L4', body: 'Listed there as a Lean theorem, but the Lean model has no keys or signers at all, so it cannot state this. What it could prove quickly: only a weekly settlement lowers the reserve, and by at most floor(R × λ). That theorem does not exist yet.'}]},
+  keyless: {title: 'Only the weekly settlement can lower the reserve, and by a bounded amount', status: 'proven',
+    statement: 'In the v3.1 model, no operation other than the weekly settlement lowers the reserve, and a settlement takes out at most floor(reserve × that week’s rate).',
+    ev: [lean31(['keylessReserveV31_non_settlement_never_decreases', 'keylessReserveV31_settleWeek_draw_bounded'], 'For every op that is not settleWeek: st.reserveBits ≤ (applyBitsV31Step st op h).2.reserveBits. For settleWeek: st.reserveBits − the settled reserve ≤ floorBpsV3 st.reserveBits λ_w, with λ_w computed from chain state (settleWeekV31_lambda_derived_from_state).', 'none and [propext, Quot.sound]'),
+      {kind: 'doc', where: 'Chain design notes (not yet public), law L4', body: 'That the reserve has no signing key at all, and that the chain refuses any transaction signed as it, is enforced in the Rust code. The Lean model has no keys or signers, so it cannot state this part.'}]},
   lambda: {title: 'The weekly payout rate stays inside its configured bounds and moves slowly', status: 'proven',
     statement: 'Each week’s payout rate stays between the configured minimum and maximum (3% and 14% in the default config) and changes by at most the configured step. The amount actually paid can be lower, down to zero.',
     ev: [lean(['dynamicLambdaV3_in_bounds', 'dynamicLambdaV3_slew_bounded', 'clampInt_bounds', 'clampNat_bounds'], 'For any valid lambda config g and a previous rate inside its bounds: g.lambdaMinBps ≤ computeDynamicLambdaV3 … ≤ g.lambdaMaxBps, and the change from the previous rate is at most the configured step. A bound on the RATE, for any valid config.', '[propext]')]},
@@ -286,11 +287,11 @@ var N = {
     ev: [{kind: 'text', title: 'Not covered by any proof', body: 'In the Lean model, a weekly settlement takes the payout list and the EMA inputs as free arguments (settleWeek dW emaInflow emaNFast emaNSlow payouts). The formula bounds how much leaves the reserve; it does not constrain who receives it. The Rust code derives some inputs from state; the model does not. Needed: either derive recipients and inputs in the model, or state who may submit a settlement and prove the derivation.'}]},
   band: {title: 'The reserve stays within 15–25% of supply', status: 'measured',
     statement: 'Fees refill the reserve and its payouts follow its gap to 20%, so it holds near 20% across trading volumes from 5% to 20% of free Bits a month.',
-    ev: [{kind: 'sim', script: SIM2, rule: 'G3: from month 13 to month 240, the reserve stays within 15–25% of supply.', head: ['Scenario (20 years)', 'Reserve range', 'Verdict'], rows: [['As designed', '19.6–19.9%', 'pass'], ['Trading fees doubled from year 3', '19.5–19.8%', 'pass'], ['Half of every fee burned', '19.7–19.9%', 'pass'], ['10% reserve drain in month 61 (B4)', 'falls to 9.6%', 'reject']]},
+    ev: [{kind: 'sim', script: SIM2, rule: 'G3: from month 13 to month 240, the reserve stays within 15–25% of supply.', head: ['Scenario (20 years)', 'Reserve range', 'Verdict'], rows: [['As designed (no burns)', '19.6–19.8%', 'pass'], ['Trading fees doubled from year 3', '19.4–19.7%', 'pass'], ['10% reserve drain in month 61 (B4)', 'falls to 9.6%', 'reject']]},
       {kind: 'text', title: 'Limits of this measurement', body: 'The reserve holds largely because its payout rule pays out what came in and chases the 20% target; the band fails only when an outside drain exceeds fee income. Trading volume is an assumption, so the result is reported across a range rather than at one point. The model has no price, demand or individual holders.'}]},
   giveaway: {title: 'How much can be given away outside the rules', status: 'measured',
     statement: 'A giveaway paid from the reserve on top of normal rewards is safe only up to a level that depends on how much players trade.',
-    ev: [{kind: 'sim', script: SIM2, rule: 'G3 over 20 years; the largest giveaway from year 5 that still passes.', head: ['Trading volume (share of free Bits / month)', 'Largest safe giveaway', ''], rows: [['5%', '1.0% of supply / yr', ''], ['10% (base case)', '1.8% / yr', ''], ['20%', '3.2% / yr', ''], ['3% / yr at base volume (B3)', 'reserve empties', 'reject']]}]},
+    ev: [{kind: 'sim', script: SIM2, rule: 'G3 over 20 years; the largest giveaway from year 5 that still passes.', head: ['Trading volume (share of free Bits / month)', 'Largest safe giveaway', ''], rows: [['5%', '1.27% of supply / yr', ''], ['10% (base case)', '2.25% / yr', ''], ['20%', '4.21% / yr', ''], ['3% / yr at base volume (B3)', 'reserve falls to 5.6%', 'reject']]}]},
 
   price: {title: 'Players buy Bits at a fixed list price', status: 'open',
     statement: 'After the genesis event, players can buy Bits through a licensed payment partner at a published, fixed list price. Players cannot sell Bits back.',
@@ -352,7 +353,7 @@ var N = {
   assume: {title: 'What the proofs assume', status: 'reported',
     statement: 'Every chain theorem here is about a Lean model of the chain, under assumptions an auditor must accept or close.',
     ev: [{kind: 'list', items: [
-      'Every preservation theorem starts from a valid state, and the file never shows one exists (no genesis example). Until a valid genesis state is exhibited, the assumption could be unsatisfiable.',
+      'Every preservation theorem starts from a valid state. Valid states are exhibited (for v3.1: the default testnet genesis and a post-genesis config), so the assumption is satisfiable; that the live chain starts in one is not proven.',
       'The model has no signatures or authorisation: senders are numbers, and no operation changes tiers. Who may submit what is outside every theorem.',
       'Friend proofs and guardian consent are yes/no inputs to the step, not checked facts.',
       'Weekly settlement takes its recipients and inputs as free arguments.',
@@ -362,7 +363,7 @@ var N = {
     ev: [{kind: 'list', items: [
       'Rust uses saturating arithmetic in 38 places; Lean’s natural numbers never saturate, so an overflow path in Rust has no Lean counterpart.',
       'Gift caps and friend-age rules exist only in Rust.',
-      'The design says lab mode skips the redemption switch; the model never reads lab mode.',
+      'Lab mode: the v3 model never reads it; v3.1 does, and refuses redemption requests and settlements in lab mode (lab_forbids_redemption_settlement_v31).',
       'Proposed: run the same random operation traces through the Lean step function (it is computable) and the Rust ledger, and require identical results in CI.']}]},
   findings: {title: 'Corrections made after independent review', status: 'reported',
     statement: 'An outside review (2026-12-01) found this page claiming more than its evidence; these were corrected.',
@@ -372,6 +373,7 @@ var N = {
       'The 14-day hold was restated as a redemption escrow, as in the design and the model.',
       'Checks now mutate rounding, off-by-one and debit bugs instead of deleting the rule.',
       'Fixed in bitblock 86f15d5: no key theorem uses Classical.choice any more; verify.sh prints the axioms and fails if it returns.',
+      'Re-pinned to bitblock 5193ca5 (2026-12-01; burns were removed from the chain in dcd1a5e): the supply claims that were marked Conflict or Needs proof (burns, re-minting burned room, conservation with burns) are replaced by the v3.1 theorems for 25T genesis, a 30T cap and no burns.',
       'The supply simulation was rebuilt with gates and bad designs fixed before the runs, over 20 years and a range of trading volumes.']}]},
   opensource: {title: 'What we publish so anyone can check', status: 'needs',
     statement: 'The reproducible parts of this page, and where they live.',
@@ -411,7 +413,7 @@ function evidence(ev) {
     var dl = el('dl', {cls: 'kv'});
     dl.appendChild(el('dt', {text: 'Lean says'})); dl.appendChild(el('dd', {text: ev.says}));
     dl.appendChild(el('dt', {text: 'Theorems'})); dl.appendChild(el('dd', {}, [el('code', {text: ev.thms.join(', ')})]));
-    dl.appendChild(el('dt', {text: 'File'})); dl.appendChild(el('dd', {}, [el('code', {text: V3})]));
+    dl.appendChild(el('dt', {text: 'File'})); dl.appendChild(el('dd', {}, [el('code', {text: ev.file || V3})]));
     dl.appendChild(el('dt', {text: 'Axioms'})); dl.appendChild(el('dd', {}, [el('code', {text: ev.axioms})]));
     dl.appendChild(el('dt', {text: 'Verified'})); dl.appendChild(el('dd', {text: LEAN_RUN}));
     dl.appendChild(el('dt', {text: 'Reproduce'})); dl.appendChild(el('dd', {}, [el('code', {text: 'proofs/verify.sh  (builds every proof from source, then prints the axioms)'})]));
@@ -498,7 +500,7 @@ function summary() {
   var passed = real.filter(function (k) { return results[k].pass; }).length;
   var s = document.getElementById('summary');
   var tiles = [
-    [String(counts.proven || 0) + ' / ' + leaves.length, 'claims proven in Lean (about the v3 model)'],
+    [String(counts.proven || 0) + ' / ' + leaves.length, 'claims proven in Lean (about the chain model)'],
     [passed + ' / ' + real.length, 'checks passing, each catching a mutated rule'],
     [String((counts.needs || 0) + (counts.conflict || 0) + (counts.open || 0)), 'claims needing a new proof or a design'],
     [String(Object.keys(N).filter(function (k) { return N[k].status === 'counsel'; }).length), 'claims resting on counsel']];

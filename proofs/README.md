@@ -247,6 +247,54 @@ choke, Rust `is_system_actor` signer refusal, abstract oracle `totalActiveMilli`
 / `dW` / `payouts` inputs, fixed-width `u128`/`u64` saturating arithmetic, and
 pre-v3.1 Rust `validate()`/`settle_redemption()` guard parity).
 
+`BitblockProof.BitsEconomyV31Refinement` formalizes the revised `BITS-ECONOMY-3.1` +
+`BITS-TRUST-3.1` state machine (**NO BURNS, EVER** — `PRIORITIES 3n.1 REVISED 'a'`)
+corresponding to `crates/research/src/bits_economy_3_1.rs` (`BitsV31Config`, `BitsV31State`,
+`BitsV31Op`, `applyBitsV31Step`, `applyBitsV31Block`, `effectiveTierV31`,
+`gentleRunwayLambdaCfgV31`). Checked under `lake env lean --trust=0` with zero `sorry`,
+zero custom axioms, zero warnings, and zero `Classical.choice` across all 39 theorems
+(verified mechanically via `#print axioms`):
+- **No axioms (`[]`, 23 theorems):** `defaultTestnet2V31Config_valid`,
+  `defaultNonLabPostGenesisV31Config_valid`, `gentleRunwayLambda_w1_vector`,
+  `settleWeekV31_rejects_minting_past_cap`, `applyBitsV31Step_rollback_on_reject`,
+  `keylessReserveV31_non_settlement_never_decreases`,
+  `settleWeekV31_lambda_derived_from_state`, `supporterWithdraw_never_touches_reserve`,
+  `supporterWithdraw_forbids_over_withdrawal`, `supporterWithdraw_forbids_early_timelock`,
+  `supporterWithdraw_forbids_insufficient_multisig`,
+  `genesisPhase_forbids_redemption_request`, `genesisPhase_forbids_redemption_settlement`,
+  `lab_forbids_redemption_request_v31`, `lab_forbids_redemption_settlement_v31`,
+  `tier0_send_blocked`, `stale_version_attestation_rejected`,
+  `freezeAccount_preserves_all_balances`,
+  `frozen_forbids_transfer_and_preserves_balance`,
+  `frozen_forbids_purchase_and_preserves_balance`,
+  `frozen_forbids_supporterDonate_and_preserves_balance`,
+  `frozen_forbids_redemption_request_and_preserves_balance`,
+  `frozen_forbids_redemption_settlement_and_preserves_balance`.
+- **`[propext]` only (6 theorems):** `tierRecGetV31_set_self`, `genesisStateV31_valid`,
+  `defaultTestnet2V31GenesisState_valid`, `defaultNonLabPostGenesisV31State_valid`,
+  `settleWeekV31_postCap_zero_mint`,
+  `redemptionsDisabled_forbids_redemption_settlement_v31`.
+- **`[propext, Quot.sound]` (10 theorems):** `validStateV31_outstanding_le_cap`,
+  `validStateV31_supporter_bounded`, `applyBitsV31Step_preserves_valid`,
+  `applyBitsV31Block_preserves_valid`, `applyBitsV31Block_outstanding_le_cap`,
+  `keylessReserveV31_settleWeek_draw_bounded`, `applyBitsV31Block_supporter_bounded`,
+  `primaryPurchase_100pct_to_developer_default`, `expired_tier_blocks_send`,
+  `higher_version_attestation_downgrades_immediately`.
+
+It proves concrete non-vacuity (`30T` cap, `25T = 20T + 5T` genesis, `gentle_runway`
+`300/150/800/200/150/50`, Week-1 `350 bps` parity vector), `L2'` exact no-burn
+conservation (`balances + pools + reserve = G_0 + cumExpansionE`), `L3'` hard `30T`
+permanent supply cap and unconditional post-cap `0` fresh mint (`settleWeekV31_postCap_zero_mint`,
+`0%` long-term inflation), `L4` keyless reserve purity and `L_supporter`
+(`withdrawn ≤ given`, reserve untouched, `2-of-3` + `72 h` timelock), `B2` `100%`
+developer primary purchases, `B4` `genesis_phase` and `lab` redemption refusal on both
+request and settlement (matching Rust `bits_economy_3_1.rs` parity closure), `B5`
+age-neutral `T0..T3` expiry fail-closed and immediate post-flag version downgrade, and
+`B6` zero-confiscation account freeze/unfreeze. It remains an abstract mathematical model
+over Lean `Nat`/`Int` and finite lists (see its module header for model-vs-implementation
+gaps: Ed25519 signatures, Rust-only sending ramp/holds/inbound choke, `is_system_actor`
+signer refusal, and `u128`/`u64` fixed-width bounds).
+
 `LadderLangQuotedByteParity.lean` is deliberately outside the standalone
 Bitblock target. Run it from the separately pinned LadderLang checkout at commit
 `59042265167b8f40700a891d890fde8015bcade9`; it asks LadderLang's own
