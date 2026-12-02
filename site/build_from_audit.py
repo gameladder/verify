@@ -3,6 +3,7 @@
 Removes references to private documents and personal names, points every source at this repository,
 and adds the genesis and trust claims. Run from the repo root: python site/build_from_audit.py <audit.html>
 """
+import re
 import sys
 
 src = open(sys.argv[1], encoding='utf-8').read()
@@ -25,7 +26,8 @@ rep("var SIM2 = 'cap_sim2.py (monthly, 20 years; gates G1–G4 and bad designs B
 rep("where: '~/platform/DESIGN-bits-economy.md, law L4'", "where: 'Chain design notes (not yet public), law L4'")
 rep("where: '~/platform/DESIGN-bits-economy.md, scenario S11 (sim-bits-economy.py)'", "where: 'Chain design notes (not yet public), scenario S11'")
 rep("where: '~/platform/LEGAL-BRIEF.md §6'", "where: 'Gameladder design notes (not yet public)'")
-src = src.replace('[redacted]’s decision (2026-12-01)', 'Decided 2026-12-01')
+# a personal attribution in the private audit text becomes a date; the pattern names no one
+src = re.sub(r"\w+’s decision \(2026-12-01\)", 'Decided 2026-12-01', src)
 
 # legal analysis stays with counsel, not on a public page
 i = src.index("  legal: {title:"); j = src.index("  assume: {title:")

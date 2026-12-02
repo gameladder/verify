@@ -1,0 +1,15 @@
+# Public repo: nothing here may name a person or a personal account. Fails the build if any tracked
+# file matches. The patterns use character classes so this file does not match itself.
+name: no personal names
+on: [push, pull_request]
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: git grep for personal names
+        run: |
+          if git grep -n -i -E '[o]wen|[b]lobicue|[g]aia-0-0-1-1|[c]ruise1'; then
+            echo "FAIL: a personal name is in the tree"; exit 1
+          fi
+          echo "clean"
