@@ -289,10 +289,122 @@ theorem defaultNonLabPostGenesisV31Config_valid :
   · intro h; cases h
   · intro h; cases h
 
+/-- Deterministic v3.1 hysteresis deadband (`2 bps`): holds `prevLambdaBps` when
+    `|target - prevLambdaBps| < 2` to suppress ±1 bps integer quantization chatter
+    at exact post-cap steady state (fixes pre-registered P4 on S17). -/
+def lambdaDeadbandBpsV31 : Nat := 2
+
+/-- Unsigned integer absolute difference `|a - b|`. -/
+def natAbsDiff (a b : Nat) : Nat :=
+  if a ≤ b then b - a else a - b
+
+/-- Exact integer dynamic `lambda_w` controller for v3.1 with deterministic hysteresis deadband,
+    mirroring `compute_dynamic_lambda_v31_with_deadband` in `bits_economy_3_1.rs`. -/
+def computeDynamicLambdaV31 (reserve emaInflow curS emaNFast emaNSlow prevLambdaBps : Nat)
+    (g : DynamicLambdaCfg) (deadbandBps : Nat := lambdaDeadbandBpsV31) : Nat :=
+  if !g.dynamicLambda then
+    g.lambdaBaseBps
+  else
+    let target := dynamicLambdaTargetV3 reserve emaInflow curS emaNFast emaNSlow g
+    if natAbsDiff target prevLambdaBps < deadbandBps then
+      clampNat prevLambdaBps g.lambdaMinBps g.lambdaMaxBps
+    else
+      let loStep : Nat := max (prevLambdaBps - g.lambdaStepBps) g.lambdaMinBps
+      let hiStep : Nat := min (prevLambdaBps + g.lambdaStepBps) g.lambdaMaxBps
+      clampNat target loStep hiStep
+
+/-- Every v3.1 weekly dynamic `lambda_w` (with deadband) lies strictly within
+    `[lambdaMinBps, lambdaMaxBps]`. -/
+theorem dynamicLambdaV31_in_bounds (reserve emaInflow curS emaNFast emaNSlow prevLambdaBps : Nat)
+    (g : DynamicLambdaCfg) (deadbandBps : Nat) (hg : ValidLambdaCfg g)
+    (hprev : g.lambdaMinBps ≤ prevLambdaBps ∧ prevLambdaBps ≤ g.lambdaMaxBps) :
+    g.lambdaMinBps ≤ computeDynamicLambdaV31 reserve emaInflow curS emaNFast emaNSlow prevLambdaBps g deadbandBps ∧
+    computeDynamicLambdaV31 reserve emaInflow curS emaNFast emaNSlow prevLambdaBps g deadbandBps ≤ g.lambdaMaxBps := by
+  have h1 := hg.minLeBase
+  have h2 := hg.baseLeMax
+  unfold computeDynamicLambdaV31
+  cases hd : g.dynamicLambda
+  · simp only [Bool.not_false, ↓reduceIte]
+    exact ⟨h1, h2⟩
+  · simp only [Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+    split
+    · exact clampNat_bounds prevLambdaBps g.lambdaMinBps g.lambdaMaxBps (Nat.le_trans h1 h2)
+    · have hloHi : max (prevLambdaBps - g.lambdaStepBps) g.lambdaMinBps ≤
+          min (prevLambdaBps + g.lambdaStepBps) g.lambdaMaxBps :=
+        Nat.max_le.2 ⟨
+          Nat.le_min.2 ⟨Nat.le_trans (Nat.sub_le _ _) (Nat.le_add_right _ _),
+            Nat.le_trans (Nat.sub_le _ _) hprev.2⟩,
+          Nat.le_min.2 ⟨Nat.le_trans hprev.1 (Nat.le_add_right _ _),
+            Nat.le_trans h1 h2⟩⟩
+      have hcb := clampNat_bounds (dynamicLambdaTargetV3 reserve emaInflow curS emaNFast emaNSlow g)
+        (max (prevLambdaBps - g.lambdaStepBps) g.lambdaMinBps)
+        (min (prevLambdaBps + g.lambdaStepBps) g.lambdaMaxBps) hloHi
+      exact ⟨Nat.le_trans (Nat.le_max_right _ _) hcb.1, Nat.le_trans hcb.2 (Nat.min_le_right _ _)⟩
+
+/-- Every v3.1 dynamic weekly `lambda_w` update (with deadband) satisfies the per-week slew-rate
+    Lipschitz bound `|lambda_w - lambda_{w-1}| ≤ lambdaStepBps` (`±50 bps/wk` under `gentle_runway`). -/
+theorem dynamicLambdaV31_slew_bounded (reserve emaInflow curS emaNFast emaNSlow prevLambdaBps : Nat)
+    (g : DynamicLambdaCfg) (deadbandBps : Nat) (hg : ValidLambdaCfg g) (hdyn : g.dynamicLambda = true)
+    (hprev : g.lambdaMinBps ≤ prevLambdaBps ∧ prevLambdaBps ≤ g.lambdaMaxBps) :
+    let lam := computeDynamicLambdaV31 reserve emaInflow curS emaNFast emaNSlow prevLambdaBps g deadbandBps
+    lam ≤ prevLambdaBps + g.lambdaStepBps ∧ prevLambdaBps ≤ lam + g.lambdaStepBps := by
+  have h1 := hg.minLeBase
+  have h2 := hg.baseLeMax
+  dsimp only
+  unfold computeDynamicLambdaV31
+  simp only [hdyn, Bool.not_true, Bool.false_eq_true, ↓reduceIte]
+  split
+  · have hclamp : clampNat prevLambdaBps g.lambdaMinBps g.lambdaMaxBps = prevLambdaBps := by
+      unfold clampNat
+      rw [if_neg (Nat.not_lt.2 hprev.1), if_neg (Nat.not_lt.2 hprev.2)]
+    rw [hclamp]
+    exact ⟨Nat.le_add_right _ _, Nat.le_add_right _ _⟩
+  · have hloHi : max (prevLambdaBps - g.lambdaStepBps) g.lambdaMinBps ≤
+        min (prevLambdaBps + g.lambdaStepBps) g.lambdaMaxBps :=
+      Nat.max_le.2 ⟨
+        Nat.le_min.2 ⟨Nat.le_trans (Nat.sub_le _ _) (Nat.le_add_right _ _),
+          Nat.le_trans (Nat.sub_le _ _) hprev.2⟩,
+        Nat.le_min.2 ⟨Nat.le_trans hprev.1 (Nat.le_add_right _ _),
+          Nat.le_trans h1 h2⟩⟩
+    have hcb := clampNat_bounds (dynamicLambdaTargetV3 reserve emaInflow curS emaNFast emaNSlow g)
+      (max (prevLambdaBps - g.lambdaStepBps) g.lambdaMinBps)
+      (min (prevLambdaBps + g.lambdaStepBps) g.lambdaMaxBps) hloHi
+    have hsub : prevLambdaBps - g.lambdaStepBps ≤
+        clampNat (dynamicLambdaTargetV3 reserve emaInflow curS emaNFast emaNSlow g)
+          (max (prevLambdaBps - g.lambdaStepBps) g.lambdaMinBps)
+          (min (prevLambdaBps + g.lambdaStepBps) g.lambdaMaxBps) :=
+      Nat.le_trans (Nat.le_max_left _ _) hcb.1
+    exact ⟨Nat.le_trans hcb.2 (Nat.min_le_left _ _), Nat.sub_le_iff_le_add.1 hsub⟩
+
+/-- **Hysteresis Deadband Theorem:** whenever `|target - prevLambdaBps| < deadbandBps` and
+    `prevLambdaBps` is already in `[lambdaMinBps, lambdaMaxBps]`, `computeDynamicLambdaV31`
+    holds `prevLambdaBps` unchanged (zero chatter). -/
+theorem dynamicLambdaV31_deadband_holds (reserve emaInflow curS emaNFast emaNSlow prevLambdaBps : Nat)
+    (g : DynamicLambdaCfg) (deadbandBps : Nat) (hdyn : g.dynamicLambda = true)
+    (hprev : g.lambdaMinBps ≤ prevLambdaBps ∧ prevLambdaBps ≤ g.lambdaMaxBps)
+    (hdb : natAbsDiff (dynamicLambdaTargetV3 reserve emaInflow curS emaNFast emaNSlow g) prevLambdaBps < deadbandBps) :
+    computeDynamicLambdaV31 reserve emaInflow curS emaNFast emaNSlow prevLambdaBps g deadbandBps = prevLambdaBps := by
+  unfold computeDynamicLambdaV31
+  simp only [hdyn, Bool.not_true, Bool.false_eq_true, ↓reduceIte, hdb]
+  unfold clampNat
+  rw [if_neg (Nat.not_lt.2 hprev.1), if_neg (Nat.not_lt.2 hprev.2)]
+
 /-- Exact parity witness: Week-1 `gentle_runway` `lambda_w` matches Rust & Python (`350 bps`). -/
 theorem gentleRunwayLambda_w1_vector :
-    computeDynamicLambdaV3 5000000000000 0 (min 25000000000000 30000000000000)
+    computeDynamicLambdaV31 5000000000000 0 (min 25000000000000 30000000000000)
       1000000 1000000 300 gentleRunwayLambdaCfgV31 = 350 := by
+  decide
+
+/-- Exact parity witness (S17 `597 ↔ 598` chatter): 1 bps delta holds `597` under 2 bps deadband. -/
+theorem gentleRunwayLambda_deadband_holds_1bps_chatter :
+    computeDynamicLambdaV31 1674400000 100000000 30000000000000
+      1000000 1000000 597 gentleRunwayLambdaCfgV31 = 597 := by
+  decide
+
+/-- Exact parity witness: 2 bps delta (`596 → 598`) steps cleanly under 2 bps deadband. -/
+theorem gentleRunwayLambda_deadband_moves_2bps :
+    computeDynamicLambdaV31 1674400000 100000000 30000000000000
+      1000000 1000000 596 gentleRunwayLambdaCfgV31 = 598 := by
   decide
 
 /-! ## Section 3: `BITS-ECONOMY-3.1` State Machine, Conservation (`L2'`) & Cap (`L3'`) -/
@@ -627,7 +739,7 @@ def applyBitsV31Step (st : BitsV31State) (op : BitsV31Op) (h : Nat) :
       let nextEmaNFast := updateEmaNFastV3 st.emaNSlow st.emaNFast totalActiveMilli
       let nextEmaNSlow := updateEmaNSlowV3 st.emaNSlow totalActiveMilli
       let curS := min (outstandingSupplyV31 st) st.cfg.capOutstandingBits
-      let lamW := computeDynamicLambdaV3 st.reserveBits nextEmaInflow curS
+      let lamW := computeDynamicLambdaV31 st.reserveBits nextEmaInflow curS
         nextEmaNFast nextEmaNSlow st.lastLambdaBps st.cfg.lambdaCfg
       let effDW := effectiveWeeklyScheduleV3 nextWeek dW
       let headroom := expansionHeadroomV31 st.cfg
@@ -934,7 +1046,7 @@ theorem applyBitsV31Step_preserves_valid (st : BitsV31State) (op : BitsV31Op) (h
         let nextEmaNFast := updateEmaNFastV3 st.emaNSlow st.emaNFast totalActiveMilli
         let nextEmaNSlow := updateEmaNSlowV3 st.emaNSlow totalActiveMilli
         let curS := min (outstandingSupplyV31 st) st.cfg.capOutstandingBits
-        let lamW := computeDynamicLambdaV3 st.reserveBits nextEmaInflow curS
+        let lamW := computeDynamicLambdaV31 st.reserveBits nextEmaInflow curS
           nextEmaNFast nextEmaNSlow st.lastLambdaBps st.cfg.lambdaCfg
         let effDW := effectiveWeeklyScheduleV3 nextWeek dW
         let headroom := expansionHeadroomV31 st.cfg
@@ -944,8 +1056,8 @@ theorem applyBitsV31Step_preserves_valid (st : BitsV31State) (op : BitsV31Op) (h
         let totalPaid := payoutListSum payouts
         let fromReserve := min budgetB totalPaid
         let fromFresh := totalPaid - fromReserve
-        have hlamB := dynamicLambdaV3_in_bounds st.reserveBits nextEmaInflow curS
-          nextEmaNFast nextEmaNSlow st.lastLambdaBps st.cfg.lambdaCfg hv.cfgValid.lambdaValid hv.lambdaInBounds
+        have hlamB := dynamicLambdaV31_in_bounds st.reserveBits nextEmaInflow curS
+          nextEmaNFast nextEmaNSlow st.lastLambdaBps st.cfg.lambdaCfg lambdaDeadbandBpsV31 hv.cfgValid.lambdaValid hv.lambdaInBounds
         have hlamLeBps : lamW ≤ bitsV3Bps := Nat.le_trans hlamB.2 hv.cfgValid.lambdaValid.maxLeBps
         have hbudgetLe : budgetB ≤ st.reserveBits := floorBpsV3_le_self st.reserveBits lamW hlamLeBps
         have hfromResB := min_le_both_bound budgetB totalPaid
@@ -1081,7 +1193,7 @@ theorem settleWeekV31_postCap_zero_mint (st : BitsV31State)
     have hfreshLe :
         payoutListSum payouts -
           min (floorBpsV3 st.reserveBits
-            (computeDynamicLambdaV3 st.reserveBits
+            (computeDynamicLambdaV31 st.reserveBits
               (updateEmaInflowV3 nextWeek st.emaInflow st.currentWeekTaxInflow)
               (min (outstandingSupplyV31 st) st.cfg.capOutstandingBits)
               (updateEmaNFastV3 st.emaNSlow st.emaNFast totalActiveMilli)
@@ -1092,7 +1204,7 @@ theorem settleWeekV31_postCap_zero_mint (st : BitsV31State)
     have hfreshZero :
         payoutListSum payouts -
           min (floorBpsV3 st.reserveBits
-            (computeDynamicLambdaV3 st.reserveBits
+            (computeDynamicLambdaV31 st.reserveBits
               (updateEmaInflowV3 nextWeek st.emaInflow st.currentWeekTaxInflow)
               (min (outstandingSupplyV31 st) st.cfg.capOutstandingBits)
               (updateEmaNFastV3 st.emaNSlow st.emaNFast totalActiveMilli)
@@ -1102,7 +1214,7 @@ theorem settleWeekV31_postCap_zero_mint (st : BitsV31State)
     have hexpEq : st.cumExpansionE +
         (payoutListSum payouts -
           min (floorBpsV3 st.reserveBits
-            (computeDynamicLambdaV3 st.reserveBits
+            (computeDynamicLambdaV31 st.reserveBits
               (updateEmaInflowV3 nextWeek st.emaInflow st.currentWeekTaxInflow)
               (min (outstandingSupplyV31 st) st.cfg.capOutstandingBits)
               (updateEmaNFastV3 st.emaNSlow st.emaNFast totalActiveMilli)
@@ -1123,7 +1235,7 @@ theorem settleWeekV31_rejects_minting_past_cap (st : BitsV31State)
       let nextEmaNFast := updateEmaNFastV3 st.emaNSlow st.emaNFast totalActiveMilli
       let nextEmaNSlow := updateEmaNSlowV3 st.emaNSlow totalActiveMilli
       let curS := min (outstandingSupplyV31 st) st.cfg.capOutstandingBits
-      let lamW := computeDynamicLambdaV3 st.reserveBits nextEmaInflow curS
+      let lamW := computeDynamicLambdaV31 st.reserveBits nextEmaInflow curS
         nextEmaNFast nextEmaNSlow st.lastLambdaBps st.cfg.lambdaCfg
       let effDW := effectiveWeeklyScheduleV3 nextWeek dW
       let allowA := min (expansionHeadroomV31 st.cfg) (st.cumScheduledC + effDW) - st.cumExpansionE
@@ -1286,7 +1398,7 @@ theorem keylessReserveV31_non_settlement_never_decreases (st : BitsV31State) (op
 theorem keylessReserveV31_settleWeek_draw_bounded (st : BitsV31State)
     (totalActiveMilli dW h : Nat) (payouts : List (Nat × Nat)) :
     let nextWeek := st.weekIndex + 1
-    let lamW := computeDynamicLambdaV3 st.reserveBits
+    let lamW := computeDynamicLambdaV31 st.reserveBits
       (updateEmaInflowV3 nextWeek st.emaInflow st.currentWeekTaxInflow)
       (min (outstandingSupplyV31 st) st.cfg.capOutstandingBits)
       (updateEmaNFastV3 st.emaNSlow st.emaNFast totalActiveMilli)
@@ -1308,7 +1420,7 @@ theorem settleWeekV31_lambda_derived_from_state (st : BitsV31State)
     (hadmit : (applyBitsV31Step st (.settleWeek totalActiveMilli dW payouts) h).1 = .admitted) :
     let nextWeek := st.weekIndex + 1
     (applyBitsV31Step st (.settleWeek totalActiveMilli dW payouts) h).2.lastLambdaBps =
-      computeDynamicLambdaV3 st.reserveBits
+      computeDynamicLambdaV31 st.reserveBits
         (updateEmaInflowV3 nextWeek st.emaInflow st.currentWeekTaxInflow)
         (min (outstandingSupplyV31 st) st.cfg.capOutstandingBits)
         (updateEmaNFastV3 st.emaNSlow st.emaNFast totalActiveMilli)

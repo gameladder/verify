@@ -1,18 +1,19 @@
 # Where these proofs come from
 
 This folder is an unmodified copy of `proof/` from the Bitblock chain repository, at commit
-`5193ca50cb008c9ad3ff7466a0e88d41c8def3e7` (2026-12-01): `dcd1a5e` ("bits-3.1: remove burn sinks & replacement mint
-(NO BURNS, ever)") plus a one-line comment fix in the v3.1 file. The chain repository itself is not public yet. `verify.sh` and this file are ours, not part of the copy.
+`a21f712403896a4fd781d54b5c5e44ad93f1b105` (2026-12-01): the no-burns economy (`dcd1a5e`), a one-line comment fix
+(`5193ca5`), and the v3.1 weekly payout-rate controller with a 2 bps deadband (`computeDynamicLambdaV31`, 44 v3.1
+theorems), now also wired into the running node. The chain repository itself is not public yet. `verify.sh` and this file are ours, not part of the copy.
 
 To check the copy is unmodified once the chain repository is public, compare against that commit:
-`git -C bitblock diff 5193ca50cb008c9ad3ff7466a0e88d41c8def3e7 --stat -- proof`
+`git -C bitblock diff a21f712403896a4fd781d54b5c5e44ad93f1b105 --stat -- proof`
 
 ## Checked
 
 `verify.sh` was run on 2026-12-01 against this folder (Lean 4.33.0, exit 0): a clean `lake build` of every module,
-`--trust=0` compiles of the v3.1 and v3 economy files and of `MintBurn.lean`, and `#print axioms` for 29 key theorems
-(19 from v3.1, 10 from v3). None rests on `sorryAx` or `Classical.choice`; each uses `[propext, Quot.sound]`,
-`[propext]`, or no axioms at all. The script fails if either axiom ever comes back, or if fewer than 29 theorems report.
+`--trust=0` compiles of the v3.1 and v3 economy files and of `MintBurn.lean`, and `#print axioms` for 32 key theorems
+(22 from v3.1, 10 from v3). None rests on `sorryAx` or `Classical.choice`; each uses `[propext, Quot.sound]`,
+`[propext]`, or no axioms at all. The script fails if either axiom ever comes back, or if fewer than 32 theorems report.
 
 ## What changed at this commit
 

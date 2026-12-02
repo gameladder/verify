@@ -252,10 +252,11 @@ pre-v3.1 Rust `validate()`/`settle_redemption()` guard parity).
 corresponding to `crates/research/src/bits_economy_3_1.rs` (`BitsV31Config`, `BitsV31State`,
 `BitsV31Op`, `applyBitsV31Step`, `applyBitsV31Block`, `effectiveTierV31`,
 `gentleRunwayLambdaCfgV31`). Checked under `lake env lean --trust=0` with zero `sorry`,
-zero custom axioms, zero warnings, and zero `Classical.choice` across all 39 theorems
+zero custom axioms, zero warnings, and zero `Classical.choice` across all 44 theorems
 (verified mechanically via `#print axioms`):
-- **No axioms (`[]`, 23 theorems):** `defaultTestnet2V31Config_valid`,
+- **No axioms (`[]`, 25 theorems):** `defaultTestnet2V31Config_valid`,
   `defaultNonLabPostGenesisV31Config_valid`, `gentleRunwayLambda_w1_vector`,
+  `gentleRunwayLambda_deadband_holds_1bps_chatter`, `gentleRunwayLambda_deadband_moves_2bps`,
   `settleWeekV31_rejects_minting_past_cap`, `applyBitsV31Step_rollback_on_reject`,
   `keylessReserveV31_non_settlement_never_decreases`,
   `settleWeekV31_lambda_derived_from_state`, `supporterWithdraw_never_touches_reserve`,
@@ -270,7 +271,9 @@ zero custom axioms, zero warnings, and zero `Classical.choice` across all 39 the
   `frozen_forbids_supporterDonate_and_preserves_balance`,
   `frozen_forbids_redemption_request_and_preserves_balance`,
   `frozen_forbids_redemption_settlement_and_preserves_balance`.
-- **`[propext]` only (6 theorems):** `tierRecGetV31_set_self`, `genesisStateV31_valid`,
+- **`[propext]` only (9 theorems):** `dynamicLambdaV31_in_bounds`,
+  `dynamicLambdaV31_slew_bounded`, `dynamicLambdaV31_deadband_holds`,
+  `tierRecGetV31_set_self`, `genesisStateV31_valid`,
   `defaultTestnet2V31GenesisState_valid`, `defaultNonLabPostGenesisV31State_valid`,
   `settleWeekV31_postCap_zero_mint`,
   `redemptionsDisabled_forbids_redemption_settlement_v31`.

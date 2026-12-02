@@ -26,7 +26,8 @@ for t in applyBitsV31Step_preserves_valid applyBitsV31Block_preserves_valid vali
          applyBitsV31Block_supporter_bounded primaryPurchase_100pct_to_developer_default \
          genesisPhase_forbids_redemption_settlement defaultTestnet2V31GenesisState_valid \
          defaultNonLabPostGenesisV31State_valid freezeAccount_preserves_all_balances \
-         frozen_forbids_transfer_and_preserves_balance; do
+         frozen_forbids_transfer_and_preserves_balance dynamicLambdaV31_in_bounds \
+         dynamicLambdaV31_slew_bounded dynamicLambdaV31_deadband_holds; do
   echo "#print axioms BitblockProof.$t" >> "$tmp/Axioms.lean"
 done
 # v3, still cited for the parts v3.1 builds on (the weekly rate, transfer rules, test-mode redemption guards).
@@ -39,8 +40,8 @@ done
 echo "== axioms"
 lake env lean "$tmp/Axioms.lean" | tee "$tmp/axioms.txt"
 n=$(grep -c "depends on axioms\|does not depend on any axioms" "$tmp/axioms.txt" || true)
-if [ "$n" -ne 29 ]; then
-  echo "FAIL: expected 29 axiom reports, got $n"; rm -rf "$tmp"; exit 1
+if [ "$n" -ne 32 ]; then
+  echo "FAIL: expected 32 axiom reports, got $n"; rm -rf "$tmp"; exit 1
 fi
 if grep -q "sorryAx\|Classical.choice" "$tmp/axioms.txt"; then
   echo "FAIL: a key theorem rests on sorryAx or Classical.choice"; rm -rf "$tmp"; exit 1
